@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="note" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3e0"/><stop offset="1" stop-color="#ff79c6"/></linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0f2"/><stop offset="1" stop-color="#e05aa9"/></linearGradient>
+    <linearGradient id="tape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8be9fd" stop-opacity=".75"/><stop offset="1" stop-color="#8be9fd" stop-opacity=".55"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#191a21" flood-opacity=".35"/></filter>
+  </defs>
+  <g transform="rotate(-6 512 512)">
+    <g filter="url(#sh)">
+      <path d="M200 200 h624 v460 c0 0 -40 150 -164 164 h-460 z" fill="url(#note)"/>
+    </g>
+    <path d="M824 660 c-30 110 -110 160 -164 164 c30 -40 30 -120 20 -150 c50 10 110 0 144 -14 z" fill="url(#curl)"/>
+    <rect x="410" y="160" width="220" height="80" rx="10" fill="url(#tape)" transform="rotate(4 520 200)"/>
+    <g stroke="#282a36" stroke-linecap="round" fill="none" stroke-width="34">
+      <path d="M290 380 h360"/>
+      <path d="M290 480 h280"/>
+      <path d="M290 580 c60 -50 110 50 170 0 s110 50 170 0" stroke="#6c4ab0"/>
+    </g>
+  </g>
+</svg>

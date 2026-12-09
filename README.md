@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" alt="NotepadMac icon" width="128" />
+<img src="Logo/night-pad.svg" alt="NotepadMac icon" width="140" />
 
 # NotepadMac
 

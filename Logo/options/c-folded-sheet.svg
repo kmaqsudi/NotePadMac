@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e8f2"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6bcfc"/><stop offset="1" stop-color="#9b6ee8"/></linearGradient>
+    <linearGradient id="nib" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#44475a"/><stop offset="1" stop-color="#191a21"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#191a21" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#sh)">
+    <path d="M290 150 h300 l170 170 v500 a56 56 0 0 1 -56 56 h-414 a56 56 0 0 1 -56 -56 v-614 a56 56 0 0 1 56 -56 z" fill="#c9cbe0" transform="translate(-34 24)"/>
+    <path d="M290 150 h300 l170 170 v500 a56 56 0 0 1 -56 56 h-414 a56 56 0 0 1 -56 -56 v-614 a56 56 0 0 1 56 -56 z" fill="url(#sheet)"/>
+  </g>
+  <path d="M590 150 v118 a52 52 0 0 0 52 52 h118 z" fill="url(#fold)"/>
+  <g stroke-linecap="round" stroke-width="30" stroke="#bfc3d9">
+    <line x1="320" y1="430" x2="600" y2="430"/><line x1="320" y1="514" x2="680" y2="514"/><line x1="320" y1="598" x2="540" y2="598"/>
+  </g>
+  <g transform="rotate(-38 640 690)" filter="url(#sh)">
+    <path d="M640 520 c60 40 70 120 0 260 c-70 -140 -60 -220 0 -260 z" fill="url(#nib)"/>
+    <path d="M640 540 c34 30 38 90 0 200 c-38 -110 -34 -170 0 -200 z" fill="#bd93f9"/>
+    <line x1="640" y1="640" x2="640" y2="772" stroke="#191a21" stroke-width="8"/>
+    <circle cx="640" cy="632" r="16" fill="#191a21"/>
+    <rect x="596" y="430" width="88" height="104" rx="18" fill="#44475a"/>
+  </g>
+  <path d="M330 760 c40 -30 70 30 110 0 s70 30 110 0" fill="none" stroke="#bd93f9" stroke-width="16" stroke-linecap="round"/>
+</svg>
