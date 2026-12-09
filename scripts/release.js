@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { syncFiles } from './sync-release-links.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,13 +54,14 @@ try {
     fs.writeFileSync(cargoTomlPath, cargoToml);
     console.log('✅ Updated Cargo.toml');
 
-    // 4. README + cask. CI rewrites these again after the build with the real
-    //    asset URLs and checksums; this keeps main coherent in the meantime.
-    const changed = syncFiles({ version });
-    console.log(changed.length ? `✅ Updated ${changed.join(', ')}` : 'ℹ️  Download links already current');
+    // README links and the Homebrew cask are NOT touched here. The cask's
+    // version and checksums must change together, and the checksums only
+    // exist once CI has built the DMGs, so the release workflow updates both
+    // in one commit. Bumping the version here would publish a cask whose
+    // version points at the new DMGs but still carries the old checksums.
 
-    // 5. Commit, tag, push. The tag is what starts the release workflow.
-    run('git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml README.md Casks/notepadmac.rb');
+    // 4. Commit, tag, push. The tag is what starts the release workflow.
+    run('git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml');
     run(`git commit -m "chore(release): v${version}"`);
     run(`git tag app-v${version}`);
     run('git push origin main');
@@ -69,7 +69,7 @@ try {
 
     console.log(`\n🎉 Tagged app-v${version} and pushed.`);
     console.log('CI will now build both architectures, publish the release once');
-    console.log('both installers are attached, then update the README and cask.');
+    console.log('both installers are attached, then update the README and cask together.');
 } catch (error) {
     console.error('\n❌ Release process failed:');
     console.error(error.message ?? error);
