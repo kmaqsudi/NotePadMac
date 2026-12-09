@@ -1,0 +1,118 @@
+name: Release
+
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build (e.g. app-v2.0.2)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch: aarch64
+          - target: x86_64-apple-darwin
+            arch: x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.target }}
+
+      - run: npm ci
+
+      - name: Build app
+        run: npx tauri build --target ${{ matrix.target }} --bundles app,dmg
+
+      - name: Collect DMG
+        run: |
+          VERSION="${TAG#app-v}"
+          SRC=$(ls src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg | head -n1)
+          mkdir -p out
+          cp "$SRC" "out/NotepadMac_${VERSION}_${{ matrix.arch }}.dmg"
+          shasum -a 256 out/*.dmg | awk '{print $1}' > "out/${{ matrix.arch }}.sha256"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.arch }}
+          path: out/*
+
+  release:
+    name: Publish release and update cask
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${TAG#app-v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.dmg --clobber
+          else
+            gh release create "$TAG" out/*.dmg \
+              --title "NotepadMac v${VERSION}" \
+              --notes "Install with Homebrew:
+
+          \`\`\`bash
+          brew tap kmaqsudi/notepadmac https://github.com/kmaqsudi/NotePadMac
+          brew install --cask notepadmac
+          \`\`\`
+
+          Or download the DMG for your Mac below (Apple Silicon: aarch64, Intel: x64)."
+          fi
+
+      - name: Update cask and README
+        run: |
+          VERSION="${TAG#app-v}"
+          node scripts/sync-release-links.js \
+            --version "$VERSION" \
+            --arm-sha "$(cat out/aarch64.sha256)" \
+            --intel-sha "$(cat out/x64.sha256)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/notepadmac.rb README.md
+          git diff --cached --quiet || git commit -m "chore(cask): update to v${VERSION}"
+          git push origin main

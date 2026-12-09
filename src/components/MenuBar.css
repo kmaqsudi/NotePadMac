@@ -1,0 +1,138 @@
+.menu-bar {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 8px;
+    user-select: none;
+    /* A darker band than the page, so the menu row stands out as chrome. No
+       border is needed: the change in shade does the separating. */
+    background: var(--mat-menubar);
+}
+
+.menu-container {
+    position: relative;
+}
+
+.menu-trigger {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: default;
+    border-radius: var(--radius-sm);
+    letter-spacing: -0.01em;
+    transition: background 0.14s var(--ease-out), color 0.14s var(--ease-out);
+}
+
+.menu-trigger:hover {
+    background: var(--bg-hover);
+}
+
+.menu-trigger.active {
+    background: var(--accent-color);
+    color: var(--accent-text);
+}
+
+/* ---------- Dropdown: a real vibrancy popover ---------- */
+.menu-dropdown {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    min-width: 236px;
+    padding: 5px;
+    z-index: 1000;
+    background: var(--mat-popover);
+    -webkit-backdrop-filter: var(--blur-popover);
+    backdrop-filter: var(--blur-popover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg), var(--edge-highlight);
+    transform-origin: top left;
+    animation: menuAppear 0.16s var(--ease-spring);
+}
+
+@keyframes menuAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 400;
+    cursor: default;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    transition: background 0.1s var(--ease-out);
+}
+
+.menu-item:hover {
+    background: var(--accent-color);
+    color: var(--accent-text);
+}
+
+.menu-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    transition: color 0.1s var(--ease-out);
+}
+
+.menu-item:hover .menu-item-icon,
+.menu-item:hover .menu-item-shortcut,
+.menu-item:hover .menu-item-check {
+    color: var(--accent-text);
+}
+
+.menu-item-label {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.menu-item-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    margin-left: auto;
+}
+
+.menu-item-shortcut {
+    color: var(--text-tertiary);
+    font-size: 11.5px;
+    font-weight: 400;
+    margin-left: auto;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.menu-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: var(--border-color);
+}

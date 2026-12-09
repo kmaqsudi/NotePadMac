@@ -1,0 +1,485 @@
+/* ===================================
+   Settings sheet
+   =================================== */
+
+.settings-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.26);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.15s var(--ease-out);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.settings-modal {
+    width: 480px;
+    max-width: 90vw;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--mat-popover);
+    -webkit-backdrop-filter: var(--blur-popover);
+    backdrop-filter: var(--blur-popover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), var(--edge-highlight);
+    animation: slideUp 0.24s var(--ease-spring);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(14px) scale(0.97); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+}
+
+.settings-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.settings-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: default;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out),
+        transform 0.12s var(--ease-out);
+}
+
+.settings-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.settings-close:active {
+    transform: scale(0.92);
+}
+
+.settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 14px;
+}
+
+.settings-group {
+    margin-bottom: 16px;
+}
+
+.settings-group-title {
+    display: block;
+    padding: 0 4px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+}
+
+/* macOS pop-up button stepper. Inlined per theme because a data URI cannot
+   read CSS custom properties for its stroke colour. */
+:root {
+    --select-stepper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16' fill='none' stroke='%236b6b70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 6.4 5 4l2.4 2.4'/%3E%3Cpath d='M2.6 9.6 5 12l2.4-2.4'/%3E%3C/svg%3E");
+}
+
+[data-theme='dark'] {
+    --select-stepper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16' fill='none' stroke='%236272a4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 6.4 5 4l2.4 2.4'/%3E%3Cpath d='M2.6 9.6 5 12l2.4-2.4'/%3E%3C/svg%3E");
+}
+
+/* Grouped-inset list, like macOS System Settings. */
+.settings-section {
+    background: var(--mat-control);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--edge-ring);
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    gap: 16px;
+    /* Controls wrap to their own line once the label needs the width, so a
+       narrow window reflows instead of crushing the selects. */
+    flex-wrap: wrap;
+    row-gap: 10px;
+}
+
+.settings-row + .settings-row {
+    box-shadow: inset 0 1px 0 var(--border-subtle);
+}
+
+.settings-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    /* Small basis so a line only breaks when the window is genuinely narrow —
+       a large basis made the Font row wrap at the default sheet width. */
+    flex: 1 1 120px;
+    min-width: 0;
+}
+
+/* Keep controls hard right, wrapped or not. */
+.settings-info + *,
+.settings-label-group + * {
+    margin-left: auto;
+}
+
+/* The sub-row has no icon, so its label is the flexible item. */
+.settings-row > .settings-label-group {
+    flex: 1 1 120px;
+    min-width: 0;
+}
+
+.settings-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    color: var(--accent-color);
+    background: var(--accent-soft);
+}
+
+.settings-label-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.settings-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.settings-desc {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-secondary);
+}
+
+/* ---------- Controls ---------- */
+.settings-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* Never squeeze or stack the pair. If there isn't room, the whole row
+       wraps and the controls drop to their own line still side by side. */
+    flex-shrink: 0;
+    justify-content: flex-end;
+}
+
+/* Borderless inline pop-up: the value reads as part of the row, with only the
+   stepper marking it as a control. appearance:none drops the native box, and
+   with it the native chevron, so the glyph is drawn as a background image. */
+.settings-select {
+    -webkit-appearance: none;
+    appearance: none;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 26px;
+    padding: 3px 20px 3px 8px;
+    background-color: transparent;
+    background-image: var(--select-stepper);
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    color: var(--text-primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: right;
+    text-align-last: right;
+    text-overflow: ellipsis;
+    outline: none;
+    cursor: default;
+    box-shadow: none;
+    transition: background-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+}
+
+.settings-select:hover {
+    background-color: var(--bg-hover);
+}
+
+/* appearance:none also removes the native focus ring, so put one back. */
+.settings-select:focus-visible {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-select-small {
+    flex: 0 0 auto;
+}
+
+.settings-toggle {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 42px;
+    height: 25px;
+    background: var(--bg-active);
+    border-radius: 100px;
+    cursor: default;
+    flex-shrink: 0;
+    box-shadow: var(--edge-ring);
+    transition: background 0.24s var(--ease-out);
+}
+
+.settings-toggle.active {
+    background: var(--accent-color);
+}
+
+.settings-toggle-handle {
+    position: absolute;
+    display: block;
+    top: 2.5px;
+    left: 2.5px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform 0.24s var(--ease-spring);
+}
+
+.settings-toggle.active .settings-toggle-handle {
+    transform: translateX(17px);
+}
+
+/* Rows that are switched off read as inactive rather than disappearing. */
+.settings-row.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* Free-entry number field, styled to sit with the borderless controls. */
+.settings-number {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 1px;
+    flex-shrink: 0;
+    min-height: 26px;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+}
+
+.settings-number:hover {
+    background: var(--bg-hover);
+}
+
+.settings-number:focus-within {
+    background: var(--bg-hover);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-number input {
+    width: 34px;
+    padding: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: right;
+    -moz-appearance: textfield;
+}
+
+/* The native spinners are heavy next to the borderless controls; arrow keys
+   and typing still step the value. */
+.settings-number input::-webkit-outer-spin-button,
+.settings-number input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.settings-number-unit {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* Coffee, not the usual accent blue, so the ask reads as an aside. */
+.settings-icon-coffee {
+    color: #b07d2b;
+    background: rgba(255, 197, 61, 0.18);
+}
+
+[data-theme='dark'] .settings-icon-coffee {
+    color: var(--dracula-orange);
+    background: rgba(255, 184, 108, 0.16);
+}
+
+[data-theme='dark'] .settings-donate {
+    background: var(--dracula-yellow);
+    color: var(--dracula-bg);
+}
+
+[data-theme='dark'] .settings-toggle-handle {
+    background: var(--dracula-fg);
+}
+
+.settings-donate {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: var(--radius-md);
+    background: #ffdd00;
+    color: #1a1a1a;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--edge-ring);
+    transition: filter 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.settings-donate:hover {
+    filter: brightness(1.06);
+}
+
+.settings-donate:active {
+    transform: scale(0.97);
+}
+
+/* ---------- Footer ---------- */
+.settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.settings-about {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.settings-app-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+}
+
+.settings-app-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.settings-app-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.settings-app-version {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.settings-credit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: var(--radius-md);
+    background: var(--mat-control);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: var(--edge-ring);
+    transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.settings-credit:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.settings-credit svg {
+    flex-shrink: 0;
+}
+
+/* ---------- Scrollbar ---------- */
+.settings-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.settings-content::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 100px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.settings-content::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: content-box;
+}
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 560px) {
+    .settings-modal {
+        max-width: 94vw;
+        max-height: 90vh;
+    }
+
+    .settings-header {
+        padding: 15px 16px 12px;
+    }
+
+    .settings-content {
+        padding: 0 16px 12px;
+    }
+
+    .settings-row {
+        padding: 11px 12px;
+    }
+
+    .settings-footer {
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .settings-credit span {
+        display: none;
+    }
+}
