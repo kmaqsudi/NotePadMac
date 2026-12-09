@@ -30,12 +30,12 @@ export function updateReadme(readme, { version, armUrl, intelUrl }) {
 
 export function updateCask(cask, { version, armSha, intelSha }) {
     let next = cask.replace(/(version\s+")[^"]*(")/, `$1${version}$2`);
-    // Scope each checksum to its own block instead of counting occurrences.
+    // Checksums live in one `sha256 arm: "...", intel: "..."` stanza.
     if (intelSha) {
-        next = next.replace(/(on_intel do[\s\S]*?sha256\s+")[^"]*(")/, `$1${intelSha}$2`);
+        next = next.replace(/(intel:\s*")[0-9a-f]{64}(")/, `$1${intelSha}$2`);
     }
     if (armSha) {
-        next = next.replace(/(on_arm do[\s\S]*?sha256\s+")[^"]*(")/, `$1${armSha}$2`);
+        next = next.replace(/(arm:\s*")[0-9a-f]{64}(")/, `$1${armSha}$2`);
     }
     return next;
 }
