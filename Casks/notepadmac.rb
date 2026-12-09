@@ -1,7 +1,7 @@
 cask "notepadmac" do
   arch arm: "aarch64", intel: "x64"
 
-  version "2.0.2"
+  version "2.0.3"
 
   on_arm do
     sha256 "4d3718976dd9b0e683ebf2cfdb857b23248ebc9609fe53e098c45d15eaa992a0"

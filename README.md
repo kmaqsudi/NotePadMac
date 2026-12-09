@@ -117,8 +117,8 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 
 | Mac | Download |
 | --- | --- |
-| Apple Silicon (M1 and later) | [NotepadMac_2.0.2_aarch64.dmg](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.2/NotepadMac_2.0.2_aarch64.dmg) |
-| Intel | [NotepadMac_2.0.2_x64.dmg](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.2/NotepadMac_2.0.2_x64.dmg) |
+| Apple Silicon (M1 and later) | [NotepadMac_2.0.2_aarch64.dmg](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.3/NotepadMac_2.0.3_aarch64.dmg) |
+| Intel | [NotepadMac_2.0.2_x64.dmg](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.3/NotepadMac_2.0.3_x64.dmg) |
 
 > [!NOTE]
 > Releases are not notarized by Apple. The Homebrew cask clears the quarantine flag for you. If you install from the DMG and macOS says the app "is damaged" or "can't be opened", run:
