@@ -98,6 +98,7 @@ jobs:
 
           \`\`\`bash
           brew tap kmaqsudi/notepadmac https://github.com/kmaqsudi/NotePadMac
+          brew trust kmaqsudi/notepadmac
           brew install --cask notepadmac
           \`\`\`
 

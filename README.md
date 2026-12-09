@@ -108,8 +108,15 @@ brew tap kmaqsudi/notepadmac https://github.com/kmaqsudi/NotePadMac
 ```
 
 ```bash
+brew trust kmaqsudi/notepadmac
+```
+
+```bash
 brew install --cask notepadmac
 ```
+
+> [!TIP]
+> Recent Homebrew versions only load casks from taps you have trusted, which is what the `brew trust` step does. On older Homebrew that command doesn't exist; just skip it.
 
 Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall --cask notepadmac`.
 
