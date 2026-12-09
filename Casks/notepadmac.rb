@@ -4,10 +4,10 @@ cask "notepadmac" do
   version "2.0.2"
 
   on_arm do
-    sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+    sha256 "4d3718976dd9b0e683ebf2cfdb857b23248ebc9609fe53e098c45d15eaa992a0"
   end
   on_intel do
-    sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+    sha256 "937663220db3ae5025327a67d543220a2c3d535dce9f1f063186aab5d89f9a06"
   end
 
   url "https://github.com/kmaqsudi/NotePadMac/releases/download/app-v#{version}/NotepadMac_#{version}_#{arch}.dmg"
