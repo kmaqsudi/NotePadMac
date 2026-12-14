@@ -47,7 +47,7 @@ brew install --cask salmanotes
 
 Upgrade with `brew upgrade --cask salmanotes`. On older Homebrew, skip `brew trust`.
 
-Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.3.0/SalmaNotes_2.3.0_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.3.0/SalmaNotes_2.3.0_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
+Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.4.0/SalmaNotes_2.4.0_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.4.0/SalmaNotes_2.4.0_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
 
 ```bash
 xattr -cr /Applications/SalmaNotes.app
