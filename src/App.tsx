@@ -3,6 +3,7 @@ import { TabBar } from './components/TabBar';
 import { MenuBar } from './components/MenuBar';
 import { Editor } from './components/Editor';
 import { FindReplace } from './components/FindReplace';
+import { DiskChangedBar } from './components/DiskChangedBar';
 import { StatusBar } from './components/StatusBar';
 import { Settings } from './components/Settings';
 import { PrintDocument } from './components/PrintDocument';
@@ -13,6 +14,7 @@ import { useTheme } from './hooks/useTheme';
 import { useAutoSave } from './hooks/useAutoSave';
 import { useWindowTitle } from './hooks/useWindowTitle';
 import { useFileOpenEvents } from './hooks/useFileOpenEvents';
+import { useSessionPersistence } from './hooks/useSessionPersistence';
 import './App.css';
 
 function App() {
@@ -23,6 +25,7 @@ function App() {
   useAutoSave();
   useWindowTitle();
   useFileOpenEvents();
+  useSessionPersistence();
 
   useEffect(() => {
     loadSession();
@@ -35,6 +38,7 @@ function App() {
         <div className="workspace">
           <MenuBar />
           <FindReplace />
+          <DiskChangedBar />
           <Editor />
           <StatusBar />
         </div>

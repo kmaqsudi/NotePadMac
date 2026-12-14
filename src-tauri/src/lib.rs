@@ -5,9 +5,11 @@ mod session;
 
 use file_ops::{read_file, write_file};
 use fonts::list_system_fonts;
-use session::{load_session, save_session};
+use session::{acknowledge_disk_change, load_session, save_session};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use tauri::Emitter;
+use std::time::Duration;
+use tauri::{AppHandle, Emitter, Manager};
 
 /// Files macOS asked us to open before the webview was ready to listen. On a
 /// cold launch (double-clicking a .txt in Finder) the Opened event arrives well
@@ -32,6 +34,45 @@ fn print_document(webview: tauri::Webview) -> Result<(), String> {
     webview.print().map_err(|e| e.to_string())
 }
 
+/* ---------- quitting without losing the last keystrokes ----------
+ *
+ * The frontend saves the session half a second after you stop typing. To
+ * keep that last half second, closing the window or quitting is held back:
+ * the frontend is asked to save now, and says when it is done by calling
+ * `finish_quit`. If it never answers (hung, or already gone), the app quits
+ * anyway after a few seconds; the backups on disk are at most one debounce
+ * old. */
+
+/// Set once the frontend has saved: from then on, let everything close.
+static QUIT_READY: AtomicBool = AtomicBool::new(false);
+/// Set once a quit has been asked for, so a second request doesn't re-ask.
+static QUIT_PENDING: AtomicBool = AtomicBool::new(false);
+
+fn begin_quit(app: &AppHandle) {
+    if QUIT_PENDING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    if app.emit("save-session-before-quit", ()).is_err() {
+        finish(app);
+        return;
+    }
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(3));
+        finish(&handle);
+    });
+}
+
+fn finish(app: &AppHandle) {
+    QUIT_READY.store(true, Ordering::SeqCst);
+    app.exit(0);
+}
+
+#[tauri::command]
+fn finish_quit(app: AppHandle) {
+    finish(&app);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -43,17 +84,42 @@ pub fn run() {
             write_file,
             save_session,
             load_session,
+            acknowledge_disk_change,
+            finish_quit,
             take_pending_files,
             print_document,
             list_system_fonts,
         ])
+        .on_window_event(|window, event| {
+            // The red close button. NotepadMac is one window, so closing it
+            // quits; save the session first.
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if !QUIT_READY.load(Ordering::SeqCst) {
+                    api.prevent_close();
+                    begin_quit(window.app_handle());
+                }
+            }
+        })
         // build + run, rather than .run(), so we can observe RunEvent::Opened.
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 
     app.run(|app_handle, event| {
+        // ⌘Q, or Quit from the Dock. `code` is None when the request came from
+        // the system rather than from our own `app.exit`.
+        if let tauri::RunEvent::ExitRequested { code: None, api, .. } = &event {
+            if !QUIT_READY.load(Ordering::SeqCst) {
+                api.prevent_exit();
+                begin_quit(app_handle);
+                return;
+            }
+        }
+
         // Fired when the app is asked to open files: Finder double-click,
-        // "Open With", or `open -a NotepadMac file.txt`.
+        // "Open With", or `open -a NotepadMac file.txt`. macOS only; the
+        // event doesn't exist elsewhere, and gating it lets the crate build
+        // (and its tests run) on Linux too.
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         if let tauri::RunEvent::Opened { urls } = event {
             for url in urls {
                 let Ok(path) = url.to_file_path() else { continue };
