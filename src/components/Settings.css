@@ -333,46 +333,8 @@
     color: var(--text-secondary);
 }
 
-/* Coffee, not the usual accent blue, so the ask reads as an aside. */
-.settings-icon-coffee {
-    color: #b07d2b;
-    background: rgba(255, 197, 61, 0.18);
-}
-
-[data-theme='dark'] .settings-icon-coffee {
-    color: var(--dracula-orange);
-    background: rgba(255, 184, 108, 0.16);
-}
-
-[data-theme='dark'] .settings-donate {
-    background: var(--dracula-yellow);
-    color: var(--dracula-bg);
-}
-
 [data-theme='dark'] .settings-toggle-handle {
     background: var(--dracula-fg);
-}
-
-.settings-donate {
-    flex-shrink: 0;
-    padding: 6px 14px;
-    border-radius: var(--radius-md);
-    background: #ffdd00;
-    color: #1a1a1a;
-    text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    white-space: nowrap;
-    box-shadow: var(--edge-ring);
-    transition: filter 0.15s var(--ease-out), transform 0.12s var(--ease-out);
-}
-
-.settings-donate:hover {
-    filter: brightness(1.06);
-}
-
-.settings-donate:active {
-    transform: scale(0.97);
 }
 
 /* ---------- Footer ---------- */
@@ -411,6 +373,12 @@
 .settings-app-version {
     font-size: 11px;
     color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.settings-app-version:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
 }
 
 .settings-credit {
