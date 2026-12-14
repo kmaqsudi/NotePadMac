@@ -3,12 +3,13 @@ import { useFileOperations } from '../hooks/useFileOperations';
 import { UnsavedChangesModal } from './UnsavedChangesModal';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import logoUrl from '../assets/logo.svg';
+import { useLogoUrl } from '../hooks/useAppIcon';
 import './TabBar.css';
 
 export const TabBar: React.FC = () => {
     const { tabs, activeTabId, setActiveTab, addTab, closeTab, reorderTabs } = useEditorStore();
     const { toggleSettings } = useSettingsStore();
+    const logoUrl = useLogoUrl();
     const { handleSave } = useFileOperations();
     const tabBarRef = useRef<HTMLDivElement>(null);
 

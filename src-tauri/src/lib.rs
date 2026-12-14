@@ -1,9 +1,11 @@
+mod app_icon;
 mod explorer;
 mod file_ops;
 mod fonts;
 mod models;
 mod session;
 
+use app_icon::set_app_icon;
 use explorer::{create_file, create_folder, list_dir};
 use file_ops::{read_file, write_file};
 use fonts::list_system_fonts;
@@ -85,6 +87,7 @@ pub fn run() {
             read_file,
             write_file,
             list_dir,
+            set_app_icon,
             create_file,
             create_folder,
             save_session,

@@ -12,6 +12,8 @@ interface SettingsState {
     autoSaveDelay: number;
     showFindReplace: boolean;
     renderMarkdown: boolean;
+    /** Dock icon and in-app logo. */
+    appIcon: 'classic' | 'salma';
     /** File explorer sidebar. */
     showExplorer: boolean;
     explorerRoot: string | null;
@@ -30,6 +32,7 @@ interface SettingsState {
     setFontSize: (size: number) => void;
     toggleAutoSave: () => void;
     toggleRenderMarkdown: () => void;
+    setAppIcon: (icon: 'classic' | 'salma') => void;
     toggleExplorer: () => void;
     setExplorerRoot: (root: string | null) => void;
     setExplorerExpanded: (paths: string[]) => void;
@@ -54,6 +57,7 @@ export const useSettingsStore = create<SettingsState>()(
             autoSaveDelay: 800,
             showFindReplace: false,
             renderMarkdown: true,
+            appIcon: 'classic',
             showExplorer: true,
             explorerRoot: null,
             explorerExpanded: [],
@@ -72,6 +76,7 @@ export const useSettingsStore = create<SettingsState>()(
             setFontSize: (fontSize) => set({ fontSize: Math.max(8, Math.min(300, fontSize)) }),
             toggleAutoSave: () => set((s) => ({ autoSave: !s.autoSave })),
             toggleRenderMarkdown: () => set((s) => ({ renderMarkdown: !s.renderMarkdown })),
+            setAppIcon: (appIcon) => set({ appIcon }),
             toggleExplorer: () => set((s) => ({ showExplorer: !s.showExplorer })),
             setExplorerRoot: (explorerRoot) => set({ explorerRoot, explorerExpanded: [], showExplorer: true }),
             setExplorerExpanded: (explorerExpanded) => set({ explorerExpanded }),
@@ -101,6 +106,7 @@ export const useSettingsStore = create<SettingsState>()(
                 autoSave: s.autoSave,
                 autoSaveDelay: s.autoSaveDelay,
                 renderMarkdown: s.renderMarkdown,
+                appIcon: s.appIcon,
                 showExplorer: s.showExplorer,
                 explorerRoot: s.explorerRoot,
                 explorerExpanded: s.explorerExpanded,
