@@ -13,8 +13,8 @@
  * Put the cursor on a fence line and its raw ``` text comes back, so it can be
  * edited or deleted like any other text.
  *
- * Text outside a block is left exactly as typed: Markdown is only used to find
- * the fences, and nothing outside a block is styled.
+ * The rest of the document is Markdown, which markdownPreview.ts renders in
+ * place when View → Render Markdown is on, and leaves as typed when it is off.
  */
 import { EditorState, Range, Extension, Facet } from '@codemirror/state';
 import {
@@ -81,8 +81,8 @@ function languageForInfo(info: string): Language | null {
 /**
  * CommonMark plus GitHub's extensions (tables, task lists, strikethrough,
  * autolinks), with Bash, Python or YAML parsed inside fences. The tree also
- * drives the Markdown live preview (markdownPreview.ts). Built on the bare Lezer parser rather than
- * @codemirror/lang-markdown, which would bring in HTML, CSS and JavaScript
+ * drives the Markdown live preview (markdownPreview.ts). Built on the bare
+ * Lezer parser rather than @codemirror/lang-markdown, which would bring in HTML, CSS and JavaScript
  * support and roughly triple the app's bundle.
  */
 const proseLanguage = new Language(
@@ -190,8 +190,10 @@ function setFenceTag(view: EditorView, openFrom: number, tag: string) {
 
 const hiddenFence = Decoration.replace({});
 
-function lineClass(cls: string) {
-    return Decoration.line({ class: cls });
+function lineClass(cls: string, number?: number) {
+    return number === undefined
+        ? Decoration.line({ class: cls })
+        : Decoration.line({ class: cls, attributes: { 'data-ln': String(number) } });
 }
 
 function selectionTouchesLine(state: EditorState, from: number, to: number) {
@@ -231,7 +233,9 @@ function buildDecorations(view: EditorView): DecorationSet {
                     if (n === block.lastLine) cls += ' cm-cb-last';
                     if (isFence && !reveal) cls += ' cm-cb-fence';
                     if (isFence && reveal) cls += ' cm-cb-fence-open';
-                    decos.push(lineClass(cls).range(line.from));
+                    // Code lines are numbered from 1; the number is drawn by CSS
+                    // from data-ln, so it is never part of the text or a copy.
+                    decos.push(lineClass(cls, isFence ? undefined : n - block.openLine).range(line.from));
 
                     if (isFence && !reveal && line.length > 0) {
                         decos.push(hiddenFence.range(line.from, line.to));

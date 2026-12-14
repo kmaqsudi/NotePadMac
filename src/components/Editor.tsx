@@ -6,6 +6,7 @@ import { useEditorStore, Tab } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { setEditorView } from '../editor/bridge';
 import { DocMode, docModeFor, languageExtensions, smartEnter } from '../editor/codeBlocks';
+import { markdownPreview } from '../editor/markdownPreview';
 import './Editor.css';
 
 /** Marks a transaction that mirrors the store into the view, not a user edit. */
@@ -13,6 +14,15 @@ const FromStore = Annotation.define<boolean>();
 
 const languageSlot = new Compartment();
 const wrapSlot = new Compartment();
+const previewSlot = new Compartment();
+
+/** The font picker's default. With it, rendered prose uses the system's sans-serif font. */
+const DEFAULT_FONT = 'SF Mono, Menlo, Consolas, monospace';
+const SANS = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Ubuntu, sans-serif";
+
+function previewFor(mode: DocMode) {
+    return mode === 'prose' && useSettingsStore.getState().renderMarkdown ? markdownPreview : [];
+}
 
 function firstLineOf(text: string) {
     const nl = text.indexOf('\n');
@@ -50,7 +60,7 @@ export const Editor: React.FC = () => {
 
     const tabs = useEditorStore((s) => s.tabs);
     const activeTabId = useEditorStore((s) => s.activeTabId);
-    const { wordWrap, zoom, fontFamily, fontSize } = useSettingsStore();
+    const { wordWrap, zoom, fontFamily, fontSize, renderMarkdown } = useSettingsStore();
 
     const activeTab = tabs.find((t) => t.id === activeTabId);
 
@@ -93,6 +103,7 @@ export const Editor: React.FC = () => {
             extensions: [
                 baseExtensions,
                 languageSlot.of(languageExtensions(mode)),
+                previewSlot.of(previewFor(mode)),
                 wrapSlot.of(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
             ],
         });
@@ -143,7 +154,10 @@ export const Editor: React.FC = () => {
             view.setState(state);
             // The cached state may predate a settings change.
             view.dispatch({
-                effects: wrapSlot.reconfigure(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
+                effects: [
+                    wrapSlot.reconfigure(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
+                    previewSlot.reconfigure(previewFor(modeRef.current.get(id) ?? 'prose')),
+                ],
             });
 
             const scrollTop = activeTab.scrollTop;
@@ -175,8 +189,17 @@ export const Editor: React.FC = () => {
         const mode = docModeFor(activeTab.filePath, activeTab.content);
         if (modeRef.current.get(activeTab.id) === mode) return;
         modeRef.current.set(activeTab.id, mode);
-        view.dispatch({ effects: languageSlot.reconfigure(languageExtensions(mode)) });
+        view.dispatch({
+            effects: [languageSlot.reconfigure(languageExtensions(mode)), previewSlot.reconfigure(previewFor(mode))],
+        });
     }, [activeTab?.id, activeTab?.filePath, firstLine]);
+
+    useEffect(() => {
+        const view = viewRef.current;
+        const id = shownTabRef.current;
+        if (!view || !id) return;
+        view.dispatch({ effects: previewSlot.reconfigure(previewFor(modeRef.current.get(id) ?? 'prose')) });
+    }, [renderMarkdown]);
 
     useEffect(() => {
         viewRef.current?.dispatch({
@@ -187,7 +210,7 @@ export const Editor: React.FC = () => {
     // Font changes alter line heights; let CodeMirror measure again.
     useEffect(() => {
         viewRef.current?.requestMeasure();
-    }, [fontFamily, fontSize, zoom]);
+    }, [fontFamily, fontSize, zoom, renderMarkdown]);
 
     // Forget closed tabs.
     useEffect(() => {
@@ -206,6 +229,7 @@ export const Editor: React.FC = () => {
             style={
                 {
                     '--editor-font': fontFamily,
+                    '--prose-font': fontFamily === DEFAULT_FONT ? SANS : fontFamily,
                     '--editor-font-size': `${scaledFontSize}px`,
                     display: activeTab ? undefined : 'none',
                 } as React.CSSProperties

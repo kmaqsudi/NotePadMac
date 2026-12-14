@@ -6,7 +6,7 @@
 
 **The notepad your Mac should have shipped with.**
 
-Fast, tiny and private. Tabs that never get lost, Slack style code blocks, and a Dracula dark mode.
+Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style code blocks, and a Dracula dark mode.
 
 [![Release](https://img.shields.io/github/v/release/kmaqsudi/NotePadMac?style=flat-square&color=bd93f9&labelColor=282a36)](https://github.com/kmaqsudi/NotePadMac/releases/latest)
 [![macOS 11+](https://img.shields.io/badge/macOS-11%2B-8be9fd?style=flat-square&labelColor=282a36)](#install)
@@ -23,7 +23,8 @@ Fast, tiny and private. Tabs that never get lost, Slack style code blocks, and a
 ## Why NotepadMac
 
 - **Your tabs are always there.** Quit, crash or restart: every tab comes back, saved or not.
-- **Slack style code blocks.** Notes stay plain text; drop in a block of Bash or Python and it's highlighted.
+- **Live Markdown.** Paste notes from Claude or Obsidian and tables, headings, bold and `code` render as you go.
+- **Slack style code blocks.** Notes stay plain text; drop in a block of Bash, Python or YAML and it's highlighted.
 - **Auto-save** for files, with find and replace, word wrap and zoom.
 - **Dracula dark mode** or a clean light mode, following your Mac's appearance.
 - **Private.** No accounts, no telemetry, no network requests.
@@ -50,9 +51,15 @@ Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/NotePadMac/r
 xattr -cr /Applications/NotepadMac.app
 ```
 
+## Live Markdown
+
+Markdown renders where you type it, the way Obsidian's live preview does: tables, headings, bold, italics, `inline code`, links, lists, checkboxes, quotes and callouts. The line your cursor is on shows its raw Markdown so you can edit it, and a table turns back into text while you're inside it. The file itself stays plain Markdown.
+
+<kbd>⌘</kbd>-click a link to open it. Turn rendering off with **View → Render Markdown**.
+
 ## Slack style code blocks
 
-Click the code-block button at the right of the menu bar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python.
+Click the code-block button at the right of the menu bar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python or YAML.
 
 Blocks are saved as ordinary Markdown fences, so your notes read the same anywhere else:
 
