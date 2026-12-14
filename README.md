@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Logo/night-pad.svg" alt="SalmaNotes icon" width="120" />
+<img src="assets/icon-classic.png" alt="Classic SalmaNotes icon: a notepad and pen" width="120" />&nbsp;&nbsp;&nbsp;<img src="assets/icon-salma.png" alt="Salma SalmaNotes icon: Salma with a notepad and pencil" width="120" />
 
 # SalmaNotes
 
@@ -14,7 +14,7 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 
 <br />
 
-<img src="assets/demo.gif" alt="SalmaNotes in Dracula dark mode: the Edit menu, then a Slack style code block with highlighted Python" width="820" />
+<img src="assets/screenshot.png" alt="SalmaNotes in Dracula dark mode: a file explorer sidebar, four tabs, and a plain-text note with a highlighted Bash code block" width="900" />
 
 </div>
 
@@ -28,7 +28,7 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 - **A file explorer.** Browse a folder in the sidebar and create files and folders without leaving the app.
 - **Auto-save** for files, with find and replace, word wrap and zoom.
 - **Dracula dark mode** or a clean light mode, following your Mac's appearance.
-- **Two app icons.** Switch between the classic notepad and Salma in **Settings → App icon**.
+- **Two app icons.** The classic notepad or Salma, shown above. Switch in **Settings → App icon**.
 - **Private.** No accounts, no telemetry, no network requests.
 
 ## Install
