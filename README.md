@@ -44,7 +44,7 @@ brew install --cask notepadmac
 
 Upgrade with `brew upgrade --cask notepadmac`. On older Homebrew, skip `brew trust`.
 
-Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.3/NotepadMac_2.0.3_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.0.3/NotepadMac_2.0.3_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
+Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.1.0/NotepadMac_2.1.0_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.1.0/NotepadMac_2.1.0_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
 
 ```bash
 xattr -cr /Applications/NotepadMac.app
