@@ -1,139 +1,201 @@
-import React, { useRef, useEffect, useCallback } from 'react';
-import { useEditorStore } from '../stores/editorStore';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { Annotation, Compartment, EditorSelection, EditorState, Prec } from '@codemirror/state';
+import { EditorView, drawSelection, keymap } from '@codemirror/view';
+import { defaultKeymap, history, indentLess, insertTab } from '@codemirror/commands';
+import { useEditorStore, Tab } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { setEditorView } from '../editor/bridge';
+import { DocMode, docModeFor, languageExtensions, smartEnter } from '../editor/codeBlocks';
 import './Editor.css';
 
+/** Marks a transaction that mirrors the store into the view, not a user edit. */
+const FromStore = Annotation.define<boolean>();
+
+const languageSlot = new Compartment();
+const wrapSlot = new Compartment();
+
+function firstLineOf(text: string) {
+    const nl = text.indexOf('\n');
+    return nl === -1 ? text : text.slice(0, nl);
+}
+
+/** Cursor offset for a saved 1-based line/column, clamped to the document. */
+function offsetFor(state: EditorState, line: number, col: number) {
+    const ln = state.doc.line(Math.min(Math.max(1, line), state.doc.lines));
+    return ln.from + Math.min(Math.max(0, col - 1), ln.length);
+}
+
 export const Editor: React.FC = () => {
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const {
-        tabs,
-        activeTabId,
-        updateContent,
-        updateCursor,
-        updateScrollTop,
-        pushUndo,
-    } = useEditorStore();
+    const hostRef = useRef<HTMLDivElement>(null);
+    const viewRef = useRef<EditorView | null>(null);
+    /** Each tab keeps its own editor state, so undo history survives tab switches. */
+    const statesRef = useRef(new Map<string, EditorState>());
+    /** The content each tab had when it was last in step with the store. */
+    const syncedRef = useRef(new Map<string, string>());
+    const modeRef = useRef(new Map<string, DocMode>());
+    const shownTabRef = useRef<string | null>(null);
+
+    const tabs = useEditorStore((s) => s.tabs);
+    const activeTabId = useEditorStore((s) => s.activeTabId);
     const { wordWrap, zoom, fontFamily, fontSize } = useSettingsStore();
 
     const activeTab = tabs.find((t) => t.id === activeTabId);
 
-    const updateCursorPosition = useCallback(() => {
-        const textarea = textareaRef.current;
-        if (!textarea || !activeTab) return;
+    /** Built once: the parts that never change between tabs. */
+    const baseExtensions = useRef([
+        history(),
+        drawSelection(),
+        EditorState.allowMultipleSelections.of(false),
+        Prec.high(
+            keymap.of([
+                { key: 'Enter', run: smartEnter },
+                { key: 'Tab', run: insertTab, shift: indentLess },
+            ])
+        ),
+        // Undo/redo and the code-block shortcut (⇧⌘C) are left to the app-wide
+        // shortcut handler, which calls the same commands; binding them here
+        // too would run them twice.
+        keymap.of(defaultKeymap.filter((b) => b.key !== 'Mod-/')),
+        EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
+        EditorView.updateListener.of((u) => {
+            const id = shownTabRef.current;
+            if (!id) return;
+            const textChanged = u.docChanged && !u.transactions.some((tr) => tr.annotation(FromStore));
+            if (!textChanged && !u.selectionSet && !u.docChanged) return;
+            let text: string | null = null;
+            if (textChanged) {
+                text = u.state.doc.toString();
+                syncedRef.current.set(id, text);
+            }
+            const head = u.state.selection.main.head;
+            const line = u.state.doc.lineAt(head);
+            useEditorStore.getState().applyEditorChange(id, text, line.number, head - line.from + 1);
+        }),
+    ]).current;
 
-        const value = textarea.value;
-        const selStart = textarea.selectionStart;
-        const textBefore = value.substring(0, selStart);
-        const lines = textBefore.split('\n');
-        const line = lines.length;
-        const col = lines[lines.length - 1].length + 1;
-        updateCursor(activeTab.id, line, col);
-    }, [activeTab?.id, updateCursor]);
+    const createState = (tab: Tab, mode: DocMode) => {
+        const state = EditorState.create({
+            doc: tab.content,
+            extensions: [
+                baseExtensions,
+                languageSlot.of(languageExtensions(mode)),
+                wrapSlot.of(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
+            ],
+        });
+        const pos = offsetFor(state, tab.cursorLine, tab.cursorCol);
+        return state.update({ selection: EditorSelection.cursor(pos) }).state;
+    };
 
-    // Sync textarea value with store content (for undo/redo and tab switches)
+    // One view for the life of the component; tabs swap states in and out of it.
     useEffect(() => {
-        if (textareaRef.current && activeTab) {
-            // Only update if values differ (to preserve cursor position during typing)
-            if (textareaRef.current.value !== activeTab.content) {
-                const scrollPos = textareaRef.current.scrollTop;
-                textareaRef.current.value = activeTab.content;
-                textareaRef.current.scrollTop = scrollPos;
-            }
-        }
-    }, [activeTab?.content]);
+        const view = new EditorView({ parent: hostRef.current! });
+        viewRef.current = view;
+        setEditorView(view);
 
-    // Focus and restore scroll on tab switch
+        const onScroll = () => {
+            const id = shownTabRef.current;
+            if (id) useEditorStore.getState().updateScrollTop(id, view.scrollDOM.scrollTop);
+        };
+        view.scrollDOM.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => {
+            view.scrollDOM.removeEventListener('scroll', onScroll);
+            setEditorView(null);
+            view.destroy();
+            viewRef.current = null;
+            shownTabRef.current = null;
+        };
+    }, []);
+
+    // Show the active tab, and keep the view in step if the store's copy of it
+    // changes from somewhere other than typing (session restore, reload).
+    useLayoutEffect(() => {
+        const view = viewRef.current;
+        if (!view || !activeTab) return;
+        const id = activeTab.id;
+
+        if (shownTabRef.current !== id) {
+            const prev = shownTabRef.current;
+            if (prev) statesRef.current.set(prev, view.state);
+
+            let state = statesRef.current.get(id);
+            if (!state || syncedRef.current.get(id) !== activeTab.content) {
+                const mode = docModeFor(activeTab.filePath, activeTab.content);
+                modeRef.current.set(id, mode);
+                state = createState(activeTab, mode);
+            }
+            shownTabRef.current = id;
+            syncedRef.current.set(id, activeTab.content);
+            view.setState(state);
+            // The cached state may predate a settings change.
+            view.dispatch({
+                effects: wrapSlot.reconfigure(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
+            });
+
+            const scrollTop = activeTab.scrollTop;
+            requestAnimationFrame(() => {
+                if (shownTabRef.current === id) view.scrollDOM.scrollTop = scrollTop;
+            });
+            view.focus();
+            return;
+        }
+
+        if (syncedRef.current.get(id) !== activeTab.content) {
+            const current = view.state.doc.toString();
+            if (current !== activeTab.content) {
+                view.dispatch({
+                    changes: { from: 0, to: view.state.doc.length, insert: activeTab.content },
+                    annotations: [FromStore.of(true)],
+                });
+            }
+            syncedRef.current.set(id, activeTab.content);
+        }
+    }, [activeTab?.id, activeTab?.content]);
+
+    // Whole-file highlighting follows the file name and the shebang line, so
+    // Save As "x.py" or typing "#!/usr/bin/env bash" switches the tab over.
+    const firstLine = activeTab ? firstLineOf(activeTab.content) : '';
     useEffect(() => {
-        if (textareaRef.current && activeTab) {
-            textareaRef.current.value = activeTab.content;
-            textareaRef.current.scrollTop = activeTab.scrollTop;
-            textareaRef.current.focus();
-            updateCursorPosition();
+        const view = viewRef.current;
+        if (!view || !activeTab || shownTabRef.current !== activeTab.id) return;
+        const mode = docModeFor(activeTab.filePath, activeTab.content);
+        if (modeRef.current.get(activeTab.id) === mode) return;
+        modeRef.current.set(activeTab.id, mode);
+        view.dispatch({ effects: languageSlot.reconfigure(languageExtensions(mode)) });
+    }, [activeTab?.id, activeTab?.filePath, firstLine]);
+
+    useEffect(() => {
+        viewRef.current?.dispatch({
+            effects: wrapSlot.reconfigure(wordWrap ? EditorView.lineWrapping : []),
+        });
+    }, [wordWrap]);
+
+    // Font changes alter line heights; let CodeMirror measure again.
+    useEffect(() => {
+        viewRef.current?.requestMeasure();
+    }, [fontFamily, fontSize, zoom]);
+
+    // Forget closed tabs.
+    useEffect(() => {
+        const live = new Set(tabs.map((t) => t.id));
+        for (const map of [statesRef.current, syncedRef.current, modeRef.current]) {
+            for (const key of map.keys()) if (!live.has(key)) map.delete(key);
         }
-    }, [activeTabId]);
-
-    const handleInput = useCallback(
-        (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            if (!activeTab) return;
-            updateContent(activeTab.id, e.target.value);
-            updateCursorPosition();
-        },
-        [activeTab?.id, updateContent, updateCursorPosition]
-    );
-
-    const handleKeyDown = useCallback(
-        (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-            if (!activeTab) return;
-            // Push undo state before typing starts (on keydown that modifies content)
-            if (
-                !e.metaKey &&
-                !e.ctrlKey &&
-                e.key.length === 1
-            ) {
-                pushUndo(activeTab.id, activeTab.content);
-            }
-            // Also push undo for backspace/delete
-            if (e.key === 'Backspace' || e.key === 'Delete') {
-                pushUndo(activeTab.id, activeTab.content);
-            }
-            // Handle Tab key for indentation
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                pushUndo(activeTab.id, activeTab.content);
-                const textarea = textareaRef.current;
-                if (!textarea) return;
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                const value = textarea.value;
-                const newValue = value.substring(0, start) + '\t' + value.substring(end);
-                textarea.value = newValue;
-                textarea.selectionStart = textarea.selectionEnd = start + 1;
-                updateContent(activeTab.id, newValue);
-            }
-        },
-        [activeTab?.id, activeTab?.content, pushUndo, updateContent]
-    );
-
-    const handleScroll = useCallback(() => {
-        if (textareaRef.current && activeTab) {
-            updateScrollTop(activeTab.id, textareaRef.current.scrollTop);
-        }
-    }, [activeTab?.id, updateScrollTop]);
-
-    const handleClick = useCallback(() => {
-        updateCursorPosition();
-    }, [updateCursorPosition]);
-
-    const handleKeyUp = useCallback(() => {
-        updateCursorPosition();
-    }, [updateCursorPosition]);
-
-    if (!activeTab) {
-        return <div className="editor-empty">No tabs open</div>;
-    }
+    }, [tabs.length]);
 
     const scaledFontSize = (fontSize * zoom) / 100;
 
     return (
-        <div className="editor-container">
-            <textarea
-                ref={textareaRef}
-                className="editor-textarea"
-                defaultValue={activeTab.content}
-                onChange={handleInput}
-                onKeyDown={handleKeyDown}
-                onKeyUp={handleKeyUp}
-                onClick={handleClick}
-                onScroll={handleScroll}
-                spellCheck={false}
-                style={{
-                    fontFamily,
-                    fontSize: `${scaledFontSize}px`,
-                    whiteSpace: wordWrap ? 'pre-wrap' : 'pre',
-                    overflowWrap: wordWrap ? 'break-word' : 'normal',
-                    wordBreak: 'normal',
-                }}
-            />
-        </div>
+        <div
+            className="editor-container"
+            ref={hostRef}
+            style={
+                {
+                    '--editor-font': fontFamily,
+                    '--editor-font-size': `${scaledFontSize}px`,
+                    display: activeTab ? undefined : 'none',
+                } as React.CSSProperties
+            }
+        />
     );
 };

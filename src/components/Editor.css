@@ -5,74 +5,237 @@
     min-height: 0;
     overflow: hidden;
     background: transparent;
+
+    /* Code-block palette. Light first; dark (Dracula) below. */
+    --cb-bg: rgba(20, 22, 26, 0.035);
+    --cb-border: rgba(20, 22, 26, 0.14);
+    --cb-label: rgba(20, 22, 26, 0.45);
+    --cb-label-hover-bg: rgba(20, 22, 26, 0.07);
+    --tok-keyword: #a626a4;
+    --tok-string: #2f8a3a;
+    --tok-number: #b76b01;
+    --tok-comment: #8a8f98;
+    --tok-function: #2b6fd6;
+    --tok-variable: #c2410c;
+    --tok-builtin: #0e7490;
+    --tok-operator: #6b4fbb;
 }
 
-.editor-textarea {
+[data-theme='dark'] .editor-container {
+    --cb-bg: rgba(25, 26, 33, 0.55);
+    --cb-border: rgba(98, 114, 164, 0.42);
+    --cb-label: var(--dracula-comment);
+    --cb-label-hover-bg: rgba(68, 71, 90, 0.6);
+    --tok-keyword: var(--dracula-pink);
+    --tok-string: var(--dracula-yellow);
+    --tok-number: var(--dracula-purple);
+    --tok-comment: var(--dracula-comment);
+    --tok-function: var(--dracula-green);
+    --tok-variable: var(--dracula-orange);
+    --tok-builtin: var(--dracula-cyan);
+    --tok-operator: var(--dracula-pink);
+}
+
+/* ---------- CodeMirror shell ---------- */
+
+.editor-container .cm-editor {
     flex: 1;
     width: 100%;
     height: 100%;
-    border: none;
-    outline: none !important;
-    resize: none;
-    padding: 18px 26px 24px;
     background: transparent;
     color: var(--text-primary);
+    font-size: var(--editor-font-size, 14px);
+}
+
+.editor-container .cm-editor.cm-focused {
+    outline: none;
+}
+
+.editor-container .cm-scroller {
+    font-family: var(--editor-font, 'SF Mono', Menlo, monospace);
     line-height: 1.7;
-    tab-size: 4;
-    caret-color: var(--accent-color);
     letter-spacing: 0.005em;
+    overflow: auto;
+}
+
+.editor-container .cm-content {
+    padding: 18px 26px 24px;
+    caret-color: var(--accent-color);
+    tab-size: 4;
+}
+
+.editor-container .cm-line {
+    padding: 0;
 }
 
 /* Text gets more air as the window grows, like a document page. */
 @media (min-width: 1200px) {
-    .editor-textarea {
+    .editor-container .cm-content {
         padding: 22px 36px 28px;
     }
 }
 
 @media (min-width: 1600px) {
-    .editor-textarea {
+    .editor-container .cm-content {
         padding: 26px 52px 32px;
     }
 }
 
-.editor-textarea:focus {
-    outline: none !important;
-    border: none !important;
-    box-shadow: none !important;
+.editor-container .cm-cursor {
+    border-left: 2px solid var(--accent-color);
 }
 
-.editor-textarea::selection {
-    background: var(--selection-bg);
-    color: var(--selection-text);
+.editor-container .cm-selectionBackground,
+.editor-container .cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+    background: var(--selection-bg) !important;
 }
 
-.editor-textarea::-webkit-scrollbar {
+.editor-container .cm-scroller::-webkit-scrollbar {
     width: 11px;
+    height: 11px;
 }
 
-.editor-textarea::-webkit-scrollbar-track {
+.editor-container .cm-scroller::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.editor-textarea::-webkit-scrollbar-thumb {
+.editor-container .cm-scroller::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 100px;
     border: 3px solid transparent;
     background-clip: content-box;
 }
 
-.editor-textarea::-webkit-scrollbar-thumb:hover {
+.editor-container .cm-scroller::-webkit-scrollbar-thumb:hover {
     background: var(--scrollbar-thumb-hover);
     background-clip: content-box;
 }
 
-.editor-empty {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-tertiary);
-    font-size: 13px;
-    font-weight: 450;
+/* ---------- Code blocks ----------
+ * Every line of a block is one .cm-cb-line. Together they draw a single box:
+ * side borders on every line, top/bottom and rounded corners on the ends. */
+
+.editor-container .cm-line.cm-cb-line {
+    position: relative;
+    font-family: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.93em;
+    background: var(--cb-bg);
+    border-left: 1px solid var(--cb-border);
+    border-right: 1px solid var(--cb-border);
+    padding: 0 16px;
+}
+
+.editor-container .cm-line.cm-cb-first {
+    border-top: 1px solid var(--cb-border);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    margin-top: 4px;
+}
+
+.editor-container .cm-line.cm-cb-last {
+    border-bottom: 1px solid var(--cb-border);
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    margin-bottom: 4px;
+}
+
+/* A fence line whose ``` is hidden becomes the box's top or bottom padding. */
+.editor-container .cm-line.cm-cb-fence {
+    line-height: 0.9;
+    font-size: 0.8em;
+}
+
+/* The ``` text, when the cursor is on its line. */
+.editor-container .cm-cb-fence-open {
+    color: var(--cb-label);
+}
+
+.editor-container .cm-cb-label {
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    padding: 1px 7px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cb-label);
+    font: 500 10.5px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.editor-container .cm-cb-first:hover .cm-cb-label,
+.editor-container .cm-cb-fence-open .cm-cb-label,
+.editor-container .cm-cb-label:focus-visible {
+    opacity: 1;
+}
+
+.editor-container .cm-cb-label:hover {
+    background: var(--cb-label-hover-bg);
+    color: var(--text-primary);
+}
+
+/* ---------- Syntax colours ----------
+ * Only inside code blocks, or throughout a .sh/.py file. Prose outside a block
+ * is never coloured, even where Markdown would have meaning. */
+
+.cm-cb-line .tok-keyword,
+.cm-codefile .tok-keyword {
+    color: var(--tok-keyword);
+}
+
+.cm-cb-line .tok-string,
+.cm-cb-line .tok-string2,
+.cm-codefile .tok-string,
+.cm-codefile .tok-string2 {
+    color: var(--tok-string);
+}
+
+.cm-cb-line .tok-number,
+.cm-cb-line .tok-bool,
+.cm-cb-line .tok-atom,
+.cm-codefile .tok-number,
+.cm-codefile .tok-bool,
+.cm-codefile .tok-atom {
+    color: var(--tok-number);
+}
+
+.cm-cb-line .tok-comment,
+.cm-codefile .tok-comment,
+.cm-cb-line .tok-meta,
+.cm-codefile .tok-meta {
+    color: var(--tok-comment);
+    font-style: italic;
+}
+
+.cm-cb-line .tok-variableName.tok-definition,
+.cm-codefile .tok-variableName.tok-definition,
+.cm-cb-line .tok-variableName.tok-function,
+.cm-codefile .tok-variableName.tok-function,
+.cm-cb-line .tok-className,
+.cm-codefile .tok-className {
+    color: var(--tok-function);
+}
+
+.cm-cb-line .tok-variableName.tok-special,
+.cm-codefile .tok-variableName.tok-special,
+.cm-cb-line .tok-variableName2,
+.cm-codefile .tok-variableName2,
+.cm-cb-line .tok-propertyName,
+.cm-codefile .tok-propertyName {
+    color: var(--tok-variable);
+}
+
+.cm-cb-line .tok-builtin,
+.cm-codefile .tok-builtin,
+.cm-cb-line .tok-self,
+.cm-codefile .tok-self {
+    color: var(--tok-builtin);
+}
+
+.cm-cb-line .tok-operator,
+.cm-codefile .tok-operator {
+    color: var(--tok-operator);
 }
