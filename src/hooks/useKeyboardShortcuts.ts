@@ -8,7 +8,7 @@ import * as editor from '../editor/bridge';
 export const useKeyboardShortcuts = () => {
     const editorStore = useEditorStore();
     const settingsStore = useSettingsStore();
-    const { handleOpen, handleSave, handleSaveAs } = useFileOperations();
+    const { handleOpen, handleOpenFolder, handleSave, handleSaveAs } = useFileOperations();
     const print = usePrint();
 
     useEffect(() => {
@@ -53,7 +53,16 @@ export const useKeyboardShortcuts = () => {
 
                 case 'o':
                     e.preventDefault();
-                    handleOpen();
+                    if (isShift) handleOpenFolder();
+                    else handleOpen();
+                    break;
+
+                case 'e':
+                    // ⇧⌘E: show or hide the file explorer.
+                    if (isShift) {
+                        e.preventDefault();
+                        settingsStore.toggleExplorer();
+                    }
                     break;
 
                 case 'p':
@@ -143,5 +152,5 @@ export const useKeyboardShortcuts = () => {
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('wheel', handleWheel);
         };
-    }, [handleOpen, handleSave, handleSaveAs, print]);
+    }, [handleOpen, handleOpenFolder, handleSave, handleSaveAs, print]);
 };

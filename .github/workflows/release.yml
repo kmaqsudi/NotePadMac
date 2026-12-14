@@ -56,7 +56,7 @@ jobs:
           VERSION="${TAG#app-v}"
           SRC=$(ls src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg | head -n1)
           mkdir -p out
-          cp "$SRC" "out/NotepadMac_${VERSION}_${{ matrix.arch }}.dmg"
+          cp "$SRC" "out/SalmaNotes_${VERSION}_${{ matrix.arch }}.dmg"
           shasum -a 256 out/*.dmg | awk '{print $1}' > "out/${{ matrix.arch }}.sha256"
           ls -la out
 
@@ -93,13 +93,13 @@ jobs:
             gh release upload "$TAG" out/*.dmg --clobber
           else
             gh release create "$TAG" out/*.dmg \
-              --title "NotepadMac v${VERSION}" \
+              --title "SalmaNotes v${VERSION}" \
               --notes "Install with Homebrew:
 
           \`\`\`bash
-          brew tap kmaqsudi/notepadmac https://github.com/kmaqsudi/NotePadMac
-          brew trust kmaqsudi/notepadmac
-          brew install --cask notepadmac
+          brew tap kmaqsudi/salmanotes https://github.com/kmaqsudi/SalmaNotes
+          brew trust kmaqsudi/salmanotes
+          brew install --cask salmanotes
           \`\`\`
 
           Or download the DMG for your Mac below (Apple Silicon: aarch64, Intel: x64)."
@@ -114,6 +114,6 @@ jobs:
             --intel-sha "$(cat out/x64.sha256)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/notepadmac.rb README.md
+          git add Casks/salmanotes.rb README.md
           git diff --cached --quiet || git commit -m "chore(cask): update to v${VERSION}"
           git push origin main

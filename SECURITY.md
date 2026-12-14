@@ -3,7 +3,7 @@
 
 ## Scope
 
-NotepadMac is a local text editor. It makes no network requests, has no
+SalmaNotes is a local text editor. It makes no network requests, has no
 accounts, and sends no telemetry. The things worth reporting are:
 
 - reading or writing files outside what the user chose

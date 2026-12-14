@@ -15,16 +15,18 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
  * NOTE: the arch group must allow `_` — the previous regex used
  * [a-zA-Z0-9.-]+, which silently never matched `NotepadMac_1.0.3_aarch64.dmg`
  * and left the README frozen on an old version.
+ * Releases before the rename were called NotepadMac_*.dmg; links to those
+ * are rewritten to the new name too.
  */
-const DMG_URL = /(https:\/\/github\.com\/[^\s)]+?\/releases\/download\/)app-v[^/\s)]+(\/NotepadMac_)[^\s)]*?(_aarch64|_x64)(\.dmg)/g;
+const DMG_URL = /(https:\/\/github\.com\/[^\s)]+?\/releases\/download\/)app-v[^/\s)]+\/(?:SalmaNotes|NotepadMac)_[^\s)]*?(_aarch64|_x64)(\.dmg)/g;
 
 export function updateReadme(readme, { version, armUrl, intelUrl }) {
-    return readme.replace(DMG_URL, (match, base, mid, arch, ext) => {
+    return readme.replace(DMG_URL, (match, base, arch, ext) => {
         // Prefer the real asset URL when CI hands us one; otherwise rebuild the
         // link from the version, which yields the same deterministic name.
         if (arch === '_aarch64' && armUrl) return armUrl;
         if (arch === '_x64' && intelUrl) return intelUrl;
-        return `${base}app-v${version}${mid}${version}${arch}${ext}`;
+        return `${base}app-v${version}/SalmaNotes_${version}${arch}${ext}`;
     });
 }
 
@@ -51,13 +53,13 @@ export function syncFiles(opts) {
         changed.push('README.md');
     }
 
-    const caskPath = path.join(rootDir, 'Casks', 'notepadmac.rb');
+    const caskPath = path.join(rootDir, 'Casks', 'salmanotes.rb');
     if (fs.existsSync(caskPath)) {
         const cask = fs.readFileSync(caskPath, 'utf-8');
         const nextCask = updateCask(cask, opts);
         if (nextCask !== cask) {
             fs.writeFileSync(caskPath, nextCask);
-            changed.push('Casks/notepadmac.rb');
+            changed.push('Casks/salmanotes.rb');
         }
     }
 

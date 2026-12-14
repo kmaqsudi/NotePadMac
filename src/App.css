@@ -1,5 +1,5 @@
 /* ===================================
-   NotepadMac — Liquid Glass design system
+   SalmaNotes — Liquid Glass design system
    Windows Notepad structure, macOS materials.
    =================================== */
 
@@ -278,8 +278,17 @@ button {
 /* ========== Document card ==========
    Everything below the title bar lives on one raised glass sheet, so the
    active tab appears to be part of the page it opens. */
+.main-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .workspace {
   position: relative;
+  min-width: 0;
   z-index: 1;
   display: flex;
   flex-direction: column;

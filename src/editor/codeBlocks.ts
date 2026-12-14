@@ -145,28 +145,88 @@ export function codeBlockAt(state: EditorState, pos: number): CodeBlock | null {
 /* Decorations                                                          */
 /* ------------------------------------------------------------------ */
 
-class LangLabel extends WidgetType {
+/** The code inside a block, without its fences. */
+function blockCode(state: EditorState, openFrom: number): string {
+    const block = codeBlockAt(state, openFrom);
+    if (!block) return '';
+    const doc = state.doc;
+    const first = block.openLine + 1;
+    const last = block.closeLine !== null ? block.closeLine - 1 : block.lastLine;
+    if (last < first) return '';
+    return doc.sliceString(doc.line(first).from, doc.line(last).to);
+}
+
+async function copyText(text: string, view: EditorView) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return;
+    } catch {
+        // Older WebKit: copy through a hidden field, then give focus back.
+    }
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    document.execCommand('copy');
+    field.remove();
+    view.focus();
+}
+
+const COPY_ICON =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const CHECK_ICON =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+/** Top-right of a block: the language label and a copy button. */
+class BlockTools extends WidgetType {
     constructor(readonly lang: BlockLang, readonly openFrom: number) {
         super();
     }
 
-    eq(other: LangLabel) {
+    eq(other: BlockTools) {
         return other.lang === this.lang && other.openFrom === this.openFrom;
     }
 
     toDOM(view: EditorView) {
-        const el = document.createElement('button');
-        el.className = 'cm-cb-label';
-        el.type = 'button';
-        el.textContent = LABELS[this.lang];
-        el.title = 'Change language';
-        el.addEventListener('mousedown', (e) => {
+        const tools = document.createElement('span');
+        tools.className = 'cm-cb-tools';
+
+        const label = document.createElement('button');
+        label.className = 'cm-cb-label';
+        label.type = 'button';
+        label.textContent = LABELS[this.lang];
+        label.title = 'Change language';
+        label.addEventListener('mousedown', (e) => {
             // Keep the editor's focus and selection where they are.
             e.preventDefault();
             e.stopPropagation();
             setFenceTag(view, this.openFrom, NEXT_TAG[this.lang]);
         });
-        return el;
+
+        const copy = document.createElement('button');
+        copy.className = 'cm-cb-copy';
+        copy.type = 'button';
+        copy.title = 'Copy code';
+        copy.setAttribute('aria-label', 'Copy code');
+        copy.innerHTML = COPY_ICON;
+        let timer = 0;
+        copy.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            void copyText(blockCode(view.state, this.openFrom), view).then(() => {
+                copy.innerHTML = CHECK_ICON + '<span>Copied</span>';
+                copy.classList.add('copied');
+                clearTimeout(timer);
+                timer = window.setTimeout(() => {
+                    copy.innerHTML = COPY_ICON;
+                    copy.classList.remove('copied');
+                }, 1500);
+            });
+        });
+
+        tools.append(label, copy);
+        return tools;
     }
 
     ignoreEvent() {
@@ -242,7 +302,7 @@ function buildDecorations(view: EditorView): DecorationSet {
                     }
                     if (isOpen) {
                         decos.push(
-                            Decoration.widget({ widget: new LangLabel(lang, line.from), side: 1 }).range(line.to)
+                            Decoration.widget({ widget: new BlockTools(lang, line.from), side: 1 }).range(line.to)
                         );
                     }
                 }

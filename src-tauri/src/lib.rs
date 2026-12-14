@@ -1,8 +1,10 @@
+mod explorer;
 mod file_ops;
 mod fonts;
 mod models;
 mod session;
 
+use explorer::{create_file, create_folder, list_dir};
 use file_ops::{read_file, write_file};
 use fonts::list_system_fonts;
 use session::{acknowledge_disk_change, load_session, save_session};
@@ -82,6 +84,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             read_file,
             write_file,
+            list_dir,
+            create_file,
+            create_folder,
             save_session,
             load_session,
             acknowledge_disk_change,
@@ -91,7 +96,7 @@ pub fn run() {
             list_system_fonts,
         ])
         .on_window_event(|window, event| {
-            // The red close button. NotepadMac is one window, so closing it
+            // The red close button. SalmaNotes is one window, so closing it
             // quits; save the session first.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if !QUIT_READY.load(Ordering::SeqCst) {
@@ -116,7 +121,7 @@ pub fn run() {
         }
 
         // Fired when the app is asked to open files: Finder double-click,
-        // "Open With", or `open -a NotepadMac file.txt`. macOS only; the
+        // "Open With", or `open -a SalmaNotes file.txt`. macOS only; the
         // event doesn't exist elsewhere, and gating it lets the crate build
         // (and its tests run) on Linux too.
         #[cfg(any(target_os = "macos", target_os = "ios"))]

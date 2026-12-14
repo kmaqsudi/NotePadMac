@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NotepadMac",
+  "productName": "SalmaNotes",
   "version": "2.2.1",
   "identifier": "com.kmaqsudi.notepadmac",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "NotepadMac",
+        "title": "SalmaNotes",
         "width": 900,
         "height": 650,
         "minWidth": 400,
@@ -46,7 +46,7 @@
       "icons/icon.ico"
     ],
     "category": "Productivity",
-    "shortDescription": "A fast, lightweight notepad for macOS",
+    "shortDescription": "A notepad for Mac",
     "fileAssociations": [
       {
         "ext": [

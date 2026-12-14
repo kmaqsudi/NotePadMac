@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { TabBar } from './components/TabBar';
 import { MenuBar } from './components/MenuBar';
 import { Editor } from './components/Editor';
+import { FileExplorer } from './components/FileExplorer';
 import { FindReplace } from './components/FindReplace';
 import { DiskChangedBar } from './components/DiskChangedBar';
 import { StatusBar } from './components/StatusBar';
@@ -35,12 +36,15 @@ function App() {
     <>
       <div className="app">
         <TabBar />
-        <div className="workspace">
-          <MenuBar />
-          <FindReplace />
-          <DiskChangedBar />
-          <Editor />
-          <StatusBar />
+        <div className="main-row">
+          <FileExplorer />
+          <div className="workspace">
+            <MenuBar />
+            <FindReplace />
+            <DiskChangedBar />
+            <Editor />
+            <StatusBar />
+          </div>
         </div>
         <Settings />
         <PrintOptionsModal />
