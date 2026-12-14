@@ -7,6 +7,9 @@ import * as editor from '../editor/bridge';
 import './MenuBar.css';
 
 // Lucide Icons (inline SVG components)
+const IconMarkdown = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="M6 15V9l3 3 3-3v6" /><path d="M16 9v6" /><path d="m14 13 2 2 2-2" /></svg>
+);
 const IconFilePlus = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M9 15h6" /><path d="M12 12v6" /></svg>
 );
@@ -170,6 +173,7 @@ export const MenuBar: React.FC = () => {
         { label: 'Reset Zoom', shortcut: '⌘0', icon: <IconRotateCcw />, action: () => { setOpenMenu(null); settingsStore.resetZoom(); } },
         { label: '', divider: true },
         { label: 'Word Wrap', icon: <IconWrapText />, toggle: true, checked: settingsStore.wordWrap, action: () => { setOpenMenu(null); settingsStore.toggleWordWrap(); } },
+        { label: 'Render Markdown', icon: <IconMarkdown />, toggle: true, checked: settingsStore.renderMarkdown, action: () => { setOpenMenu(null); settingsStore.toggleRenderMarkdown(); } },
         { label: 'Status Bar', icon: <IconPanelBottom />, toggle: true, checked: settingsStore.showStatusBar, action: () => { setOpenMenu(null); settingsStore.toggleStatusBar(); } },
     ];
 

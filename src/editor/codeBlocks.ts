@@ -13,8 +13,8 @@
  * Put the cursor on a fence line and its raw ``` text comes back, so it can be
  * edited or deleted like any other text.
  *
- * Text outside a block is left exactly as typed: Markdown is only used to find
- * the fences, and nothing outside a block is styled.
+ * The rest of the document is Markdown, which markdownPreview.ts renders in
+ * place when View → Render Markdown is on, and leaves as typed when it is off.
  */
 import { EditorState, Range, Extension, Facet } from '@codemirror/state';
 import {
@@ -34,20 +34,22 @@ import {
     syntaxHighlighting,
     syntaxTree,
 } from '@codemirror/language';
-import { parser as markdownParser, parseCode } from '@lezer/markdown';
+import { parser as markdownParser, parseCode, GFM } from '@lezer/markdown';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { yaml } from '@codemirror/legacy-modes/mode/yaml';
 import { classHighlighter } from '@lezer/highlight';
 import { insertNewline, insertNewlineAndIndent, isolateHistory } from '@codemirror/commands';
 import type { SyntaxNode } from '@lezer/common';
 
 export const shellLanguage = StreamLanguage.define(shell);
+const yamlLanguage = StreamLanguage.define(yaml);
 
 /* ------------------------------------------------------------------ */
 /* Languages                                                            */
 /* ------------------------------------------------------------------ */
 
-type BlockLang = 'bash' | 'python' | 'plain';
+type BlockLang = 'bash' | 'python' | 'yaml' | 'plain';
 
 /**
  * Maps a fence's info string to a language. An untagged fence is treated as
@@ -59,6 +61,7 @@ export function blockLangFor(info: string): BlockLang {
         return 'bash';
     }
     if (['python', 'py', 'python3', 'py3'].includes(tag)) return 'python';
+    if (['yaml', 'yml'].includes(tag)) return 'yaml';
     return 'plain';
 }
 
@@ -68,30 +71,34 @@ function languageForInfo(info: string): Language | null {
             return shellLanguage;
         case 'python':
             return pythonLanguage;
+        case 'yaml':
+            return yamlLanguage;
         default:
             return null;
     }
 }
 
 /**
- * Plain CommonMark, used only to find fences, with Bash or Python parsed
- * inside them. Built on the bare Lezer parser rather than
- * @codemirror/lang-markdown, which would bring in HTML, CSS and JavaScript
+ * CommonMark plus GitHub's extensions (tables, task lists, strikethrough,
+ * autolinks), with Bash, Python or YAML parsed inside fences. The tree also
+ * drives the Markdown live preview (markdownPreview.ts). Built on the bare
+ * Lezer parser rather than @codemirror/lang-markdown, which would bring in HTML, CSS and JavaScript
  * support and roughly triple the app's bundle.
  */
 const proseLanguage = new Language(
     defineLanguageFacet(),
     markdownParser.configure([
+        GFM,
         parseCode({ codeParser: (info) => languageForInfo(info)?.parser ?? null }),
     ]),
     [],
     'prose'
 );
 
-const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', plain: 'Plain text' };
+const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', yaml: 'YAML', plain: 'Plain text' };
 
 /** Clicking the label steps through these, rewriting the fence's info string. */
-const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'text', plain: '' };
+const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'yaml', yaml: 'text', plain: '' };
 
 /* ------------------------------------------------------------------ */
 /* Finding blocks                                                       */
@@ -183,8 +190,10 @@ function setFenceTag(view: EditorView, openFrom: number, tag: string) {
 
 const hiddenFence = Decoration.replace({});
 
-function lineClass(cls: string) {
-    return Decoration.line({ class: cls });
+function lineClass(cls: string, number?: number) {
+    return number === undefined
+        ? Decoration.line({ class: cls })
+        : Decoration.line({ class: cls, attributes: { 'data-ln': String(number) } });
 }
 
 function selectionTouchesLine(state: EditorState, from: number, to: number) {
@@ -224,7 +233,9 @@ function buildDecorations(view: EditorView): DecorationSet {
                     if (n === block.lastLine) cls += ' cm-cb-last';
                     if (isFence && !reveal) cls += ' cm-cb-fence';
                     if (isFence && reveal) cls += ' cm-cb-fence-open';
-                    decos.push(lineClass(cls).range(line.from));
+                    // Code lines are numbered from 1; the number is drawn by CSS
+                    // from data-ln, so it is never part of the text or a copy.
+                    decos.push(lineClass(cls, isFence ? undefined : n - block.openLine).range(line.from));
 
                     if (isFence && !reveal && line.length > 0) {
                         decos.push(hiddenFence.range(line.from, line.to));

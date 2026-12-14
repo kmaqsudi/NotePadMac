@@ -11,6 +11,7 @@ interface SettingsState {
     autoSave: boolean;
     autoSaveDelay: number;
     showFindReplace: boolean;
+    renderMarkdown: boolean;
     findReplaceMode: 'find' | 'replace';
 
     setTheme: (theme: 'light' | 'dark' | 'system') => void;
@@ -23,6 +24,7 @@ interface SettingsState {
     setFontFamily: (font: string) => void;
     setFontSize: (size: number) => void;
     toggleAutoSave: () => void;
+    toggleRenderMarkdown: () => void;
     setAutoSaveDelay: (ms: number) => void;
     toggleFindReplace: (mode?: 'find' | 'replace') => void;
     closeFindReplace: () => void;
@@ -42,6 +44,7 @@ export const useSettingsStore = create<SettingsState>()(
             autoSave: true,
             autoSaveDelay: 800,
             showFindReplace: false,
+            renderMarkdown: true,
             findReplaceMode: 'find',
             isSettingsOpen: false,
 
@@ -55,6 +58,7 @@ export const useSettingsStore = create<SettingsState>()(
             setFontFamily: (fontFamily) => set({ fontFamily }),
             setFontSize: (fontSize) => set({ fontSize: Math.max(8, Math.min(300, fontSize)) }),
             toggleAutoSave: () => set((s) => ({ autoSave: !s.autoSave })),
+            toggleRenderMarkdown: () => set((s) => ({ renderMarkdown: !s.renderMarkdown })),
             setAutoSaveDelay: (autoSaveDelay) =>
                 set({ autoSaveDelay: Math.max(200, Math.min(10000, autoSaveDelay)) }),
             toggleFindReplace: (mode) =>
@@ -79,6 +83,7 @@ export const useSettingsStore = create<SettingsState>()(
                 fontSize: s.fontSize,
                 autoSave: s.autoSave,
                 autoSaveDelay: s.autoSaveDelay,
+                renderMarkdown: s.renderMarkdown,
             }),
         }
     )

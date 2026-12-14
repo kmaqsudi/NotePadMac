@@ -19,6 +19,20 @@
     --tok-variable: #c2410c;
     --tok-builtin: #0e7490;
     --tok-operator: #6b4fbb;
+
+    /* Markdown preview palette. */
+    --md-heading: #5b3fb0;
+    --md-strong: #c2410c;
+    --md-em: inherit;
+    --md-code: #c7254e;
+    --md-code-bg: rgba(20, 22, 26, 0.055);
+    --md-link: #0f6fb8;
+    --md-mark: rgba(20, 22, 26, 0.38);
+    --md-quote: rgba(20, 22, 26, 0.18);
+    --md-table-border: rgba(20, 22, 26, 0.14);
+    --md-table-head: rgba(20, 22, 26, 0.04);
+    --md-table-text: rgba(20, 22, 26, 0.82);
+    --md-bullet: #0e7490;
 }
 
 [data-theme='dark'] .editor-container {
@@ -34,6 +48,19 @@
     --tok-variable: var(--dracula-orange);
     --tok-builtin: var(--dracula-cyan);
     --tok-operator: var(--dracula-pink);
+
+    --md-heading: var(--dracula-purple);
+    --md-strong: var(--dracula-orange);
+    --md-em: var(--dracula-yellow);
+    --md-code: #ff6e8a;
+    --md-code-bg: rgba(68, 71, 90, 0.55);
+    --md-link: var(--dracula-cyan);
+    --md-mark: var(--dracula-comment);
+    --md-quote: rgba(98, 114, 164, 0.55);
+    --md-table-border: rgba(98, 114, 164, 0.38);
+    --md-table-head: rgba(68, 71, 90, 0.45);
+    --md-table-text: rgba(248, 248, 242, 0.86);
+    --md-bullet: var(--dracula-cyan);
 }
 
 /* ---------- CodeMirror shell ---------- */
@@ -238,4 +265,192 @@
 .cm-cb-line .tok-operator,
 .cm-codefile .tok-operator {
     color: var(--tok-operator);
+}
+
+/* Line numbers inside code blocks, drawn from data-ln so they are never text. */
+.editor-container .cm-line.cm-cb-line[data-ln] {
+    padding-left: 48px;
+}
+
+.editor-container .cm-line.cm-cb-line[data-ln]::before {
+    content: attr(data-ln);
+    position: absolute;
+    left: 0;
+    width: 34px;
+    text-align: right;
+    color: var(--cb-label);
+    opacity: 0.75;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ---------- Markdown live preview ----------
+ * Only with View → Render Markdown on (.cm-md-preview). Prose is set in a
+ * proportional font; code keeps a monospaced one. */
+
+.editor-container .cm-md-preview .cm-content {
+    font-family: var(--prose-font, -apple-system, BlinkMacSystemFont, sans-serif);
+    line-height: 1.65;
+}
+
+.cm-md-preview .cm-md-h {
+    font-weight: 700;
+    color: var(--md-heading);
+    line-height: 1.35;
+}
+
+.cm-md-preview .cm-md-h1 { font-size: 1.75em; padding-top: 0.35em; }
+.cm-md-preview .cm-md-h2 { font-size: 1.45em; padding-top: 0.3em; }
+.cm-md-preview .cm-md-h3 { font-size: 1.22em; padding-top: 0.2em; }
+.cm-md-preview .cm-md-h4 { font-size: 1.08em; }
+.cm-md-preview .cm-md-h5 { font-size: 1em; }
+.cm-md-preview .cm-md-h6 { font-size: 0.92em; opacity: 0.85; }
+
+.cm-md-preview .cm-md-setext-mark {
+    line-height: 0.6;
+    font-size: 0.6em;
+}
+
+.cm-md-preview .cm-md-strong {
+    font-weight: 700;
+    color: var(--md-strong);
+}
+
+.cm-md-preview .cm-md-em {
+    font-style: italic;
+    color: var(--md-em);
+}
+
+.cm-md-preview .cm-md-strike,
+.cm-md-preview .cm-md-done {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.cm-md-preview .cm-md-code {
+    font-family: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.86em;
+    color: var(--md-code);
+    background: var(--md-code-bg);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* Inside an emphasised span the chip keeps its own colour. */
+.cm-md-preview .cm-md-strong .cm-md-code,
+.cm-md-preview .cm-md-code .cm-md-strong {
+    color: var(--md-code);
+}
+
+.cm-md-preview .cm-md-link,
+.cm-md-preview .cm-md-wikilink {
+    color: var(--md-link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--md-link) 40%, transparent);
+    text-underline-offset: 2px;
+}
+
+.cm-md-preview .cm-md-bullet {
+    display: inline-block;
+    color: var(--md-bullet);
+    font-weight: 700;
+    width: 0.6em;
+}
+
+.cm-md-preview .cm-md-listmark {
+    color: var(--md-bullet);
+}
+
+.cm-md-preview .cm-md-task {
+    width: 0.95em;
+    height: 0.95em;
+    margin: 0 0.35em 0 0;
+    vertical-align: -0.12em;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+}
+
+.cm-md-preview .cm-md-hr {
+    background: linear-gradient(var(--md-table-border), var(--md-table-border)) center / 100% 1px no-repeat;
+}
+
+.cm-md-preview .cm-line.cm-md-quote,
+.cm-md-preview .cm-line.cm-md-callout {
+    border-left: 3px solid var(--md-quote);
+    padding-left: 14px;
+    color: var(--text-secondary);
+}
+
+.cm-md-preview .cm-line.cm-md-callout {
+    --callout: var(--md-link);
+    border-left-color: var(--callout);
+    background: color-mix(in srgb, var(--callout) 9%, transparent);
+    color: var(--text-primary);
+}
+
+.cm-md-preview .cm-md-quote-first.cm-md-callout { border-top-right-radius: 4px; padding-top: 4px; }
+.cm-md-preview .cm-md-quote-last.cm-md-callout { border-bottom-right-radius: 4px; padding-bottom: 4px; }
+
+.cm-md-preview .cm-md-callout-title {
+    font-weight: 700;
+    color: var(--callout) !important;
+}
+
+.cm-md-preview .cm-md-callout-label { color: var(--callout); }
+
+.cm-md-preview .cm-line.cm-md-callout-blue   { --callout: #3b82f6; }
+.cm-md-preview .cm-line.cm-md-callout-cyan   { --callout: #0891b2; }
+.cm-md-preview .cm-line.cm-md-callout-green  { --callout: #16a34a; }
+.cm-md-preview .cm-line.cm-md-callout-yellow { --callout: #ca8a04; }
+.cm-md-preview .cm-line.cm-md-callout-orange { --callout: #ea580c; }
+.cm-md-preview .cm-line.cm-md-callout-red    { --callout: #dc2626; }
+.cm-md-preview .cm-line.cm-md-callout-purple { --callout: #7c3aed; }
+.cm-md-preview .cm-line.cm-md-callout-grey   { --callout: #8a8f98; }
+
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-blue   { --callout: var(--dracula-purple); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-cyan   { --callout: var(--dracula-cyan); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-green  { --callout: var(--dracula-green); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-yellow { --callout: var(--dracula-yellow); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-orange { --callout: var(--dracula-orange); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-red    { --callout: var(--dracula-red); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-purple { --callout: var(--dracula-pink); }
+[data-theme='dark'] .cm-md-preview .cm-line.cm-md-callout-grey   { --callout: var(--dracula-comment); }
+
+/* Front matter and tables being edited stay monospaced so they line up. */
+.cm-md-preview .cm-line.cm-md-frontmatter,
+.cm-md-preview .cm-line.cm-md-table-raw {
+    font-family: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+.cm-md-preview .cm-line.cm-md-frontmatter {
+    color: var(--md-mark);
+}
+
+.cm-md-preview .cm-md-table-wrap {
+    padding: 6px 0 8px;
+    overflow-x: auto;
+    cursor: text;
+}
+
+.cm-md-preview .cm-md-table {
+    border-collapse: collapse;
+    font-size: 0.95em;
+    color: var(--md-table-text);
+}
+
+.cm-md-preview .cm-md-table th,
+.cm-md-preview .cm-md-table td {
+    border: 1px solid var(--md-table-border);
+    padding: 5px 13px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.cm-md-preview .cm-md-table th {
+    background: var(--md-table-head);
+    font-weight: 700;
+    color: var(--text-primary);
 }
