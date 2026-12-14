@@ -12,15 +12,14 @@ export interface Tab {
   cursorLine: number;
   cursorCol: number;
   scrollTop: number;
-  undoStack: string[];
-  redoStack: string[];
   lastSavedAt: number | null;
+  /** Restored with unsaved edits, but the file changed on disk meanwhile. */
+  diskChanged?: boolean;
 }
 
 interface EditorState {
   tabs: Tab[];
   activeTabId: string;
-  sessionSaveTimer: ReturnType<typeof setTimeout> | null;
   /** Most-recently-closed first, capped. Drives Cmd+Shift+T. */
   closedTabs: Tab[];
 
@@ -30,6 +29,8 @@ interface EditorState {
   setActiveTab: (id: string) => void;
   updateContent: (id: string, content: string) => void;
   updateCursor: (id: string, line: number, col: number) => void;
+  /** One edit from the editor: new text (if it changed) and the cursor, in a single update. */
+  applyEditorChange: (id: string, content: string | null, line: number, col: number) => void;
   updateScrollTop: (id: string, scrollTop: number) => void;
   setFilePath: (id: string, path: string, title: string) => void;
   setClean: (id: string) => void;
@@ -39,6 +40,8 @@ interface EditorState {
   getActiveTab: () => Tab | undefined;
   saveSession: () => void;
   loadSession: () => Promise<void>;
+  /** Answers the "changed on disk" notice: take the file, or keep the edits. */
+  resolveDiskChange: (id: string, choice: 'reload' | 'keep') => Promise<void>;
   reopenClosedTab: () => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
   openFileInTab: (file: {
@@ -48,9 +51,86 @@ interface EditorState {
     encoding: string;
     lineEnding: string;
   }) => void;
-  undo: (id: string) => void;
-  redo: (id: string) => void;
-  pushUndo: (id: string, content: string) => void;
+}
+
+let sessionSaveTimer: ReturnType<typeof setTimeout> | null = null;
+/** No saving until the saved session has been read, or the empty start-up
+ *  tab would overwrite it (and its backups) before it could be restored. */
+let sessionReady = false;
+/** Each tab's text as last written to its backup file, to skip rewriting
+ *  backups that haven't changed. */
+const backedUp = new Map<string, string>();
+/** Saves run one after another, never overlapping. */
+let saveChain: Promise<void> = Promise.resolve();
+
+interface StoredTab {
+  id: string;
+  title: string;
+  file_path: string | null;
+  content?: string | null;
+  is_dirty: boolean;
+  encoding: string;
+  line_ending: string;
+  cursor_line: number;
+  cursor_col: number;
+  scroll_top: number;
+  has_backup: boolean;
+  changed_on_disk?: boolean;
+}
+
+/** Untitled tabs with text and files with unsaved edits are backed up; a
+ *  saved file is simply read from disk again next launch. */
+function needsBackup(tab: Tab) {
+  return tab.filePath ? tab.isDirty : tab.content.length > 0;
+}
+
+async function writeSession(tabs: Tab[], activeTabId: string) {
+  const sent = new Map<string, string>();
+  const payload: StoredTab[] = tabs.map((t) => {
+    const backup = needsBackup(t);
+    let content: string | null = null;
+    if (backup && backedUp.get(t.id) !== t.content) {
+      content = t.content;
+      sent.set(t.id, t.content);
+    }
+    return {
+      id: t.id,
+      title: t.title,
+      file_path: t.filePath,
+      content,
+      is_dirty: t.isDirty,
+      encoding: t.encoding,
+      line_ending: t.lineEnding,
+      cursor_line: t.cursorLine,
+      cursor_col: t.cursorCol,
+      scroll_top: t.scrollTop,
+      has_backup: backup,
+    };
+  });
+  await invoke('save_session', { session: { tabs: payload, active_tab_id: activeTabId } });
+  // Only after the write succeeded; a failed save resends next time.
+  for (const [id, content] of sent) backedUp.set(id, content);
+  const live = new Set(tabs.map((t) => t.id));
+  for (const id of backedUp.keys()) if (!live.has(id)) backedUp.delete(id);
+}
+
+/**
+ * Saves the session now instead of after the debounce. Used before quitting
+ * and when the window loses focus.
+ */
+export function flushSession(): Promise<void> {
+  if (sessionSaveTimer) {
+    clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = null;
+  }
+  if (!sessionReady) return saveChain;
+  saveChain = saveChain
+    .then(() => {
+      const { tabs, activeTabId } = useEditorStore.getState();
+      return writeSession(tabs, activeTabId);
+    })
+    .catch((err) => console.error('Failed to save session:', err));
+  return saveChain;
 }
 
 function generateId(): string {
@@ -122,8 +202,6 @@ function createDefaultTab(overrides?: Partial<Tab>, existing: Tab[] = []): Tab {
     cursorLine: 1,
     cursorCol: 1,
     scrollTop: 0,
-    undoStack: [],
-    redoStack: [],
     lastSavedAt: null,
     ...overrides,
   };
@@ -132,7 +210,6 @@ function createDefaultTab(overrides?: Partial<Tab>, existing: Tab[] = []): Tab {
 export const useEditorStore = create<EditorState>((set, get) => ({
   tabs: [createDefaultTab()],
   activeTabId: '',
-  sessionSaveTimer: null,
   closedTabs: [],
 
   addTab: (overrides) => {
@@ -188,25 +265,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     get().saveSession();
   },
 
-  pushUndo: (id, content) => {
-    set((state) => ({
-      tabs: state.tabs.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              undoStack: [...t.undoStack.slice(-50), content],
-              redoStack: [],
-            }
-          : t
-      ),
-    }));
-  },
 
   reopenClosedTab: () => {
     const [restored, ...rest] = get().closedTabs;
     if (!restored) return;
     // A fresh id, so reopening the same tab twice doesn't collide.
-    const tab: Tab = { ...restored, id: generateId(), undoStack: [], redoStack: [] };
+    const tab: Tab = { ...restored, id: generateId() };
     set((state) => ({
       tabs: [...state.tabs, tab],
       activeTabId: tab.id,
@@ -251,42 +315,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  undo: (id) => {
-    const tab = get().tabs.find((t) => t.id === id);
-    if (!tab || tab.undoStack.length === 0) return;
-    const prev = tab.undoStack[tab.undoStack.length - 1];
-    set((state) => ({
-      tabs: state.tabs.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              redoStack: [...t.redoStack, t.content],
-              undoStack: t.undoStack.slice(0, -1),
-              content: prev,
-              isDirty: true,
-            }
-          : t
-      ),
-    }));
-  },
 
-  redo: (id) => {
-    const tab = get().tabs.find((t) => t.id === id);
-    if (!tab || tab.redoStack.length === 0) return;
-    const next = tab.redoStack[tab.redoStack.length - 1];
+
+  applyEditorChange: (id, content, line, col) => {
     set((state) => ({
       tabs: state.tabs.map((t) =>
         t.id === id
-          ? {
-              ...t,
-              undoStack: [...t.undoStack, t.content],
-              redoStack: t.redoStack.slice(0, -1),
-              content: next,
-              isDirty: true,
-            }
+          ? content === null
+            ? { ...t, cursorLine: line, cursorCol: col }
+            : { ...t, content, isDirty: true, cursorLine: line, cursorCol: col }
           : t
       ),
     }));
+    if (content !== null) get().saveSession();
   },
 
   updateCursor: (id, line, col) => {
@@ -362,74 +403,39 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   saveSession: () => {
-    const state = get();
-    if (state.sessionSaveTimer) {
-      clearTimeout(state.sessionSaveTimer);
-    }
-    const timer = setTimeout(async () => {
-      const current = get();
-      try {
-        await invoke('save_session', {
-          session: {
-            tabs: current.tabs.map((t) => ({
-              id: t.id,
-              title: t.title,
-              file_path: t.filePath,
-              content: t.content,
-              is_dirty: t.isDirty,
-              encoding: t.encoding,
-              line_ending: t.lineEnding,
-              cursor_line: t.cursorLine,
-              cursor_col: t.cursorCol,
-              scroll_top: t.scrollTop,
-            })),
-            active_tab_id: current.activeTabId,
-          },
-        });
-      } catch (err) {
-        console.error('Failed to save session:', err);
-      }
-    }, 500);
-    set({ sessionSaveTimer: timer });
+    // The timer is kept outside the store: a timer handle is not UI state, and
+    // setting it in the store would re-render every subscriber per keystroke.
+    if (sessionSaveTimer) clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = setTimeout(() => void flushSession(), 500);
   },
 
   loadSession: async () => {
     try {
-      const session = await invoke<{
-        tabs: Array<{
-          id: string;
-          title: string;
-          file_path: string | null;
-          content: string;
-          is_dirty: boolean;
-          encoding: string;
-          line_ending: string;
-          cursor_line: number;
-          cursor_col: number;
-          scroll_top: number;
-        }>;
-        active_tab_id: string;
-      } | null>('load_session');
+      const session = await invoke<{ tabs: StoredTab[]; active_tab_id: string } | null>('load_session');
 
       if (session && session.tabs.length > 0) {
-        set({
-          tabs: renumberUntitled(session.tabs.map((t) => ({
-            id: t.id,
-            title: t.title,
-            filePath: t.file_path,
-            content: t.content,
-            isDirty: t.is_dirty,
-            encoding: t.encoding,
-            lineEnding: t.line_ending,
-            cursorLine: t.cursor_line,
-            cursorCol: t.cursor_col,
-            scrollTop: t.scroll_top,
-            undoStack: [],
-            redoStack: [],
-            lastSavedAt: null,
-          }))),
-          activeTabId: session.active_tab_id,
-        });
+        const tabs = renumberUntitled(session.tabs.map((t) => ({
+          id: t.id,
+          title: t.title,
+          filePath: t.file_path,
+          content: t.content ?? '',
+          isDirty: t.is_dirty,
+          encoding: t.encoding,
+          lineEnding: t.line_ending,
+          cursorLine: t.cursor_line,
+          cursorCol: t.cursor_col,
+          scrollTop: t.scroll_top,
+          lastSavedAt: null,
+          diskChanged: t.changed_on_disk ?? false,
+        })));
+        // What is already in a backup file needn't be written again.
+        for (const t of session.tabs) {
+          if (t.has_backup) backedUp.set(t.id, t.content ?? '');
+        }
+        const active = tabs.some((t) => t.id === session.active_tab_id)
+          ? session.active_tab_id
+          : tabs[0].id;
+        set({ tabs, activeTabId: active });
       } else {
         // Initialize with first tab's id
         const state = get();
@@ -443,6 +449,42 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       if (state.tabs.length > 0) {
         set({ activeTabId: state.tabs[0].id });
       }
+    } finally {
+      sessionReady = true;
+      // Write the session back in the new layout (and pick up anything typed
+      // while it loaded).
+      get().saveSession();
     }
+  },
+
+  resolveDiskChange: async (id, choice) => {
+    const tab = get().tabs.find((t) => t.id === id);
+    if (!tab?.filePath) return;
+    if (choice === 'keep') {
+      await invoke('acknowledge_disk_change', { path: tab.filePath });
+      set((state) => ({
+        tabs: state.tabs.map((t) => (t.id === id ? { ...t, diskChanged: false } : t)),
+      }));
+    } else {
+      const file = await invoke<{ content: string; encoding: string; line_ending: string }>(
+        'read_file',
+        { path: tab.filePath }
+      );
+      set((state) => ({
+        tabs: state.tabs.map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                content: file.content,
+                encoding: file.encoding,
+                lineEnding: file.line_ending,
+                isDirty: false,
+                diskChanged: false,
+              }
+            : t
+        ),
+      }));
+    }
+    get().saveSession();
   },
 }));

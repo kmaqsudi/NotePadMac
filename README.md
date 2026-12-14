@@ -62,13 +62,15 @@ Pick **Settings → App theme → Dark**, or leave it on **Use system setting** 
 - Word wrap
 - Insert time and date (<kbd>F5</kbd>)
 - Zoom in and out
+- Slack-style code blocks with Bash and Python highlighting
+- `.sh` and `.py` files (or a `#!` line) highlighted throughout
 
 </td>
 <td width="50%" valign="top">
 
 **💾 Files**
 - Auto-save for tabs that have a file
-- Restores your open tabs on relaunch
+- Remembers every tab, saved or not, across quits and crashes
 - Detects encoding and line endings
 - Opens `.txt`, `.md`, `.json`, `.yaml`, `.log`, source files and more
 - Print, with page options
@@ -134,6 +136,43 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 > xattr -cr /Applications/NotepadMac.app
 > ```
 
+## 🧩 Code blocks
+
+Text stays plain text. When you want code in a note, click the **code block** button at the right of the menu bar (or press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd>), the way you would in Slack. You get a bordered, monospaced box, and what you type inside it is highlighted.
+
+- On an empty line, the button opens an empty block with the cursor inside.
+- With text selected, or on a line of text, it wraps those lines in a block.
+- Inside a block, it turns the block back into plain text.
+- Typing ` ``` ` on its own line and pressing <kbd>Return</kbd> also opens a block.
+
+<div align="center">
+<img src="assets/code-blocks/code-blocks-dark.png" alt="A Bash and a Python code block in Dracula dark mode" width="760" />
+</div>
+
+Blocks are highlighted as **Bash** unless you say otherwise. Hover a block and click the label in its top-right corner to switch between Bash, Python and plain text.
+
+In the file, a block is saved as an ordinary Markdown fence, so it still reads correctly in any other editor, on GitHub or pasted into Slack:
+
+````text
+Check the job logs:
+```bash
+gcloud logging read 'resource.type="k8s_container"' --limit 60
+```
+````
+
+Put the cursor on a block's top or bottom edge to see and edit the ` ``` ` line.
+
+## 💾 Sessions and backups
+
+Like Notepad++, NotepadMac never asks "save changes?" when you quit. Every tab comes back exactly as you left it, including untitled scratch tabs and unsaved edits to files, with the cursor where it was.
+
+- **Untitled tabs and unsaved edits** are backed up half a second after you stop typing, when you switch away from the app, and as you quit.
+- **Saved files** are read fresh from disk on launch, so changes made elsewhere show up.
+- **If a file changes on disk** while you have unsaved edits to it, NotepadMac shows your edits and asks whether to keep them or load the file instead.
+- **A saved file that has been deleted** is dropped from the tab list on launch, since there is nothing left to restore.
+
+Everything lives in `~/Library/Application Support/com.kmaqsudi.notepad/`: `session.json` holds the tab list, and `backup/` holds one text file per unsaved tab. Each write goes to a temporary file first and is then renamed into place, so a crash can't leave a half-written backup. If `session.json` is ever unreadable, it and its backups are set aside with an `-unreadable-` suffix, not deleted.
+
 ---
 
 ## ⌨️ Keyboard shortcuts
@@ -147,6 +186,7 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 | Print | <kbd>⌘</kbd> <kbd>P</kbd> | | Zoom in / out | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>-</kbd> |
 | Close tab | <kbd>⌘</kbd> <kbd>W</kbd> | | Reset zoom | <kbd>⌘</kbd> <kbd>0</kbd> |
 | Time / date | <kbd>F5</kbd> | | Select all | <kbd>⌘</kbd> <kbd>A</kbd> |
+| Code block | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> | | | |
 
 ---
 
