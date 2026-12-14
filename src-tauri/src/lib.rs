@@ -1,8 +1,10 @@
+mod explorer;
 mod file_ops;
 mod fonts;
 mod models;
 mod session;
 
+use explorer::{create_file, create_folder, list_dir};
 use file_ops::{read_file, write_file};
 use fonts::list_system_fonts;
 use session::{acknowledge_disk_change, load_session, save_session};
@@ -82,6 +84,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             read_file,
             write_file,
+            list_dir,
+            create_file,
+            create_folder,
             save_session,
             load_session,
             acknowledge_disk_change,

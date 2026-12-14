@@ -12,6 +12,11 @@ interface SettingsState {
     autoSaveDelay: number;
     showFindReplace: boolean;
     renderMarkdown: boolean;
+    /** File explorer sidebar. */
+    showExplorer: boolean;
+    explorerRoot: string | null;
+    explorerExpanded: string[];
+    explorerWidth: number;
     findReplaceMode: 'find' | 'replace';
 
     setTheme: (theme: 'light' | 'dark' | 'system') => void;
@@ -25,6 +30,10 @@ interface SettingsState {
     setFontSize: (size: number) => void;
     toggleAutoSave: () => void;
     toggleRenderMarkdown: () => void;
+    toggleExplorer: () => void;
+    setExplorerRoot: (root: string | null) => void;
+    setExplorerExpanded: (paths: string[]) => void;
+    setExplorerWidth: (px: number) => void;
     setAutoSaveDelay: (ms: number) => void;
     toggleFindReplace: (mode?: 'find' | 'replace') => void;
     closeFindReplace: () => void;
@@ -45,6 +54,10 @@ export const useSettingsStore = create<SettingsState>()(
             autoSaveDelay: 800,
             showFindReplace: false,
             renderMarkdown: true,
+            showExplorer: true,
+            explorerRoot: null,
+            explorerExpanded: [],
+            explorerWidth: 240,
             findReplaceMode: 'find',
             isSettingsOpen: false,
 
@@ -59,6 +72,10 @@ export const useSettingsStore = create<SettingsState>()(
             setFontSize: (fontSize) => set({ fontSize: Math.max(8, Math.min(300, fontSize)) }),
             toggleAutoSave: () => set((s) => ({ autoSave: !s.autoSave })),
             toggleRenderMarkdown: () => set((s) => ({ renderMarkdown: !s.renderMarkdown })),
+            toggleExplorer: () => set((s) => ({ showExplorer: !s.showExplorer })),
+            setExplorerRoot: (explorerRoot) => set({ explorerRoot, explorerExpanded: [], showExplorer: true }),
+            setExplorerExpanded: (explorerExpanded) => set({ explorerExpanded }),
+            setExplorerWidth: (px) => set({ explorerWidth: Math.round(Math.max(160, Math.min(520, px))) }),
             setAutoSaveDelay: (autoSaveDelay) =>
                 set({ autoSaveDelay: Math.max(200, Math.min(10000, autoSaveDelay)) }),
             toggleFindReplace: (mode) =>
@@ -84,6 +101,10 @@ export const useSettingsStore = create<SettingsState>()(
                 autoSave: s.autoSave,
                 autoSaveDelay: s.autoSaveDelay,
                 renderMarkdown: s.renderMarkdown,
+                showExplorer: s.showExplorer,
+                explorerRoot: s.explorerRoot,
+                explorerExpanded: s.explorerExpanded,
+                explorerWidth: s.explorerWidth,
             }),
         }
     )

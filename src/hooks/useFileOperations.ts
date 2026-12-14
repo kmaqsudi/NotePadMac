@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useEditorStore } from '../stores/editorStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 
@@ -49,6 +50,16 @@ export const useFileOperations = () => {
             console.error('Failed to open file:', err);
         }
     }, [openPath]);
+
+    /** Picks the folder the file explorer shows. */
+    const handleOpenFolder = useCallback(async () => {
+        try {
+            const selected = await open({ directory: true, multiple: false });
+            if (typeof selected === 'string') useSettingsStore.getState().setExplorerRoot(selected);
+        } catch (err) {
+            console.error('Failed to open folder:', err);
+        }
+    }, []);
 
     const handleSaveAs = useCallback(async (tabId?: string) => {
         const tab = tabId ? editorStore.tabs.find(t => t.id === tabId) : editorStore.getActiveTab();
@@ -107,6 +118,7 @@ export const useFileOperations = () => {
     return {
         openPath,
         handleOpen,
+        handleOpenFolder,
         handleSave,
         handleSaveAs
     };

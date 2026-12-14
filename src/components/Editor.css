@@ -177,31 +177,59 @@
     color: var(--cb-label);
 }
 
-.editor-container .cm-cb-label {
+.editor-container .cm-cb-tools {
     position: absolute;
     top: 3px;
-    right: 8px;
-    padding: 1px 7px;
+    right: 6px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+}
+
+.editor-container .cm-cb-label,
+.editor-container .cm-cb-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
     border: none;
     border-radius: 4px;
     background: transparent;
     color: var(--cb-label);
-    font: 500 10.5px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    font: 500 10.5px/1 -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
     letter-spacing: 0.02em;
     cursor: pointer;
+    transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+/* The label appears on hover; the copy button is always there, faintly. */
+.editor-container .cm-cb-label {
     opacity: 0;
-    transition: opacity 120ms ease;
+}
+
+.editor-container .cm-cb-copy {
+    opacity: 0.6;
 }
 
 .editor-container .cm-cb-first:hover .cm-cb-label,
 .editor-container .cm-cb-fence-open .cm-cb-label,
-.editor-container .cm-cb-label:focus-visible {
+.editor-container .cm-cb-label:focus-visible,
+.editor-container .cm-cb-first:hover .cm-cb-copy,
+.editor-container .cm-cb-copy.copied {
     opacity: 1;
 }
 
-.editor-container .cm-cb-label:hover {
+.editor-container .cm-cb-label:hover,
+.editor-container .cm-cb-copy:hover {
     background: var(--cb-label-hover-bg);
     color: var(--text-primary);
+}
+
+.editor-container .cm-cb-copy.copied {
+    color: var(--tok-string);
 }
 
 /* ---------- Syntax colours ----------
