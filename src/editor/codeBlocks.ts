@@ -34,20 +34,22 @@ import {
     syntaxHighlighting,
     syntaxTree,
 } from '@codemirror/language';
-import { parser as markdownParser, parseCode } from '@lezer/markdown';
+import { parser as markdownParser, parseCode, GFM } from '@lezer/markdown';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { yaml } from '@codemirror/legacy-modes/mode/yaml';
 import { classHighlighter } from '@lezer/highlight';
 import { insertNewline, insertNewlineAndIndent, isolateHistory } from '@codemirror/commands';
 import type { SyntaxNode } from '@lezer/common';
 
 export const shellLanguage = StreamLanguage.define(shell);
+const yamlLanguage = StreamLanguage.define(yaml);
 
 /* ------------------------------------------------------------------ */
 /* Languages                                                            */
 /* ------------------------------------------------------------------ */
 
-type BlockLang = 'bash' | 'python' | 'plain';
+type BlockLang = 'bash' | 'python' | 'yaml' | 'plain';
 
 /**
  * Maps a fence's info string to a language. An untagged fence is treated as
@@ -59,6 +61,7 @@ export function blockLangFor(info: string): BlockLang {
         return 'bash';
     }
     if (['python', 'py', 'python3', 'py3'].includes(tag)) return 'python';
+    if (['yaml', 'yml'].includes(tag)) return 'yaml';
     return 'plain';
 }
 
@@ -68,30 +71,34 @@ function languageForInfo(info: string): Language | null {
             return shellLanguage;
         case 'python':
             return pythonLanguage;
+        case 'yaml':
+            return yamlLanguage;
         default:
             return null;
     }
 }
 
 /**
- * Plain CommonMark, used only to find fences, with Bash or Python parsed
- * inside them. Built on the bare Lezer parser rather than
+ * CommonMark plus GitHub's extensions (tables, task lists, strikethrough,
+ * autolinks), with Bash, Python or YAML parsed inside fences. The tree also
+ * drives the Markdown live preview (markdownPreview.ts). Built on the bare Lezer parser rather than
  * @codemirror/lang-markdown, which would bring in HTML, CSS and JavaScript
  * support and roughly triple the app's bundle.
  */
 const proseLanguage = new Language(
     defineLanguageFacet(),
     markdownParser.configure([
+        GFM,
         parseCode({ codeParser: (info) => languageForInfo(info)?.parser ?? null }),
     ]),
     [],
     'prose'
 );
 
-const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', plain: 'Plain text' };
+const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', yaml: 'YAML', plain: 'Plain text' };
 
 /** Clicking the label steps through these, rewriting the fence's info string. */
-const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'text', plain: '' };
+const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'yaml', yaml: 'text', plain: '' };
 
 /* ------------------------------------------------------------------ */
 /* Finding blocks                                                       */
