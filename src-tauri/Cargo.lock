@@ -3029,12 +3029,15 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 
 [[package]]
 name = "salmanotes"
-version = "2.2.1"
+version = "2.3.0"
 dependencies = [
  "dirs 5.0.1",
  "encoding_rs",
+ "objc2",
+ "objc2-app-kit",
  "objc2-core-foundation",
  "objc2-core-text",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "tauri",

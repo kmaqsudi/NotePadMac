@@ -28,6 +28,7 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 - **A file explorer.** Browse a folder in the sidebar and create files and folders without leaving the app.
 - **Auto-save** for files, with find and replace, word wrap and zoom.
 - **Dracula dark mode** or a clean light mode, following your Mac's appearance.
+- **Two app icons.** Switch between the classic notepad and Salma in **Settings → App icon**.
 - **Private.** No accounts, no telemetry, no network requests.
 
 ## Install

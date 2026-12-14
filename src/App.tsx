@@ -16,6 +16,7 @@ import { useAutoSave } from './hooks/useAutoSave';
 import { useWindowTitle } from './hooks/useWindowTitle';
 import { useFileOpenEvents } from './hooks/useFileOpenEvents';
 import { useSessionPersistence } from './hooks/useSessionPersistence';
+import { useAppIcon } from './hooks/useAppIcon';
 import './App.css';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
   useWindowTitle();
   useFileOpenEvents();
   useSessionPersistence();
+  useAppIcon();
 
   useEffect(() => {
     loadSession();
