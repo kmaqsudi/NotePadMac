@@ -441,8 +441,19 @@
     color: var(--md-table-text);
 }
 
+/* With Word Wrap on, CodeMirror lets lines break anywhere, even mid-word.
+ * Inherited by a table, that tells the layout every column can shrink to one
+ * letter, so the widest column takes everything and short headers like
+ * "Priority" are cut into pieces. Cells wrap between words only. */
+.cm-md-preview .cm-md-table {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
 .cm-md-preview .cm-md-table th,
 .cm-md-preview .cm-md-table td {
+    min-width: 4em;
     border: 1px solid var(--md-table-border);
     padding: 5px 13px;
     text-align: left;
