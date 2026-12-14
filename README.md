@@ -16,6 +16,8 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 
 <img src="assets/screenshot.png" alt="SalmaNotes in Dracula dark mode: a file explorer sidebar, four tabs, and a plain-text note with a highlighted Bash code block" width="900" />
 
+<img src="assets/screenshot-light.png" alt="The same window in the light theme" width="900" />
+
 </div>
 
 <br />
