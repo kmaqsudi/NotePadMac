@@ -136,3 +136,32 @@
     margin: 5px 8px;
     background: var(--border-color);
 }
+
+/* Formatting buttons on the right of the menu row (the code-block button). */
+.menu-bar-spacer {
+    flex: 1;
+}
+
+.menu-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.menu-tool:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.menu-tool:active {
+    background: var(--bg-active);
+}

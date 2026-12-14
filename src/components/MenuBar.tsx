@@ -3,6 +3,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useFileOperations } from '../hooks/useFileOperations';
 import { usePrint } from '../hooks/usePrint';
+import * as editor from '../editor/bridge';
 import './MenuBar.css';
 
 // Lucide Icons (inline SVG components)
@@ -50,6 +51,10 @@ const IconReplace = () => (
 );
 const IconSelectAll = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /></svg>
+);
+/** A page with </> on it: Slack's code-block button. */
+const IconCodeBlock = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m10 9-3 3 3 3" /><path d="m14 9 3 3-3 3" /></svg>
 );
 const IconClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
@@ -126,21 +131,8 @@ export const MenuBar: React.FC = () => {
 
     const handleInsertDateTime = () => {
         setOpenMenu(null);
-        const tab = editorStore.getActiveTab();
-        if (!tab) return;
         const now = new Date();
-        const dateStr = `${now.toLocaleTimeString()} ${now.toLocaleDateString()}`;
-        const textarea = document.querySelector('.editor-textarea') as HTMLTextAreaElement;
-        if (textarea) {
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const newContent = tab.content.substring(0, start) + dateStr + tab.content.substring(end);
-            editorStore.pushUndo(tab.id, tab.content);
-            editorStore.updateContent(tab.id, newContent);
-            textarea.value = newContent;
-            textarea.selectionStart = textarea.selectionEnd = start + dateStr.length;
-            textarea.focus();
-        }
+        editor.insertText(`${now.toLocaleTimeString()} ${now.toLocaleDateString()}`);
     };
 
     const fileMenu: MenuItem[] = [
@@ -155,19 +147,21 @@ export const MenuBar: React.FC = () => {
     ];
 
     const editMenu: MenuItem[] = [
-        { label: 'Undo', shortcut: '⌘Z', icon: <IconUndo />, action: () => { setOpenMenu(null); const tab = editorStore.getActiveTab(); if (tab) editorStore.undo(tab.id); } },
-        { label: 'Redo', shortcut: '⇧⌘Z', icon: <IconRedo />, action: () => { setOpenMenu(null); const tab = editorStore.getActiveTab(); if (tab) editorStore.redo(tab.id); } },
+        { label: 'Undo', shortcut: '⌘Z', icon: <IconUndo />, action: () => { setOpenMenu(null); editor.undo(); } },
+        { label: 'Redo', shortcut: '⇧⌘Z', icon: <IconRedo />, action: () => { setOpenMenu(null); editor.redo(); } },
         { label: '', divider: true },
-        { label: 'Cut', shortcut: '⌘X', icon: <IconScissors />, action: () => { setOpenMenu(null); document.execCommand('cut'); } },
-        { label: 'Copy', shortcut: '⌘C', icon: <IconCopy />, action: () => { setOpenMenu(null); document.execCommand('copy'); } },
-        { label: 'Paste', shortcut: '⌘V', icon: <IconClipboard />, action: () => { setOpenMenu(null); document.execCommand('paste'); } },
-        { label: 'Delete', icon: <IconTrash />, action: () => { setOpenMenu(null); document.execCommand('delete'); } },
+        { label: 'Cut', shortcut: '⌘X', icon: <IconScissors />, action: () => { setOpenMenu(null); editor.focusEditor(); document.execCommand('cut'); } },
+        { label: 'Copy', shortcut: '⌘C', icon: <IconCopy />, action: () => { setOpenMenu(null); editor.focusEditor(); document.execCommand('copy'); } },
+        { label: 'Paste', shortcut: '⌘V', icon: <IconClipboard />, action: () => { setOpenMenu(null); editor.focusEditor(); document.execCommand('paste'); } },
+        { label: 'Delete', icon: <IconTrash />, action: () => { setOpenMenu(null); editor.focusEditor(); document.execCommand('delete'); } },
         { label: '', divider: true },
         { label: 'Find...', shortcut: '⌘F', icon: <IconSearch />, action: () => { setOpenMenu(null); settingsStore.toggleFindReplace('find'); } },
         { label: 'Replace...', shortcut: '⌘H', icon: <IconReplace />, action: () => { setOpenMenu(null); settingsStore.toggleFindReplace('replace'); } },
         { label: '', divider: true },
-        { label: 'Select All', shortcut: '⌘A', icon: <IconSelectAll />, action: () => { setOpenMenu(null); document.execCommand('selectAll'); } },
+        { label: 'Select All', shortcut: '⌘A', icon: <IconSelectAll />, action: () => { setOpenMenu(null); editor.selectAll(); } },
         { label: 'Time/Date', shortcut: 'F5', icon: <IconClock />, action: handleInsertDateTime },
+        { label: '', divider: true },
+        { label: 'Code Block', shortcut: '⇧⌘C', icon: <IconCodeBlock />, action: () => { setOpenMenu(null); editor.toggleCodeBlock(); } },
     ];
 
     const viewMenu: MenuItem[] = [
@@ -226,6 +220,17 @@ export const MenuBar: React.FC = () => {
                     )}
                 </div>
             ))}
+            <div className="menu-bar-spacer" />
+            <button
+                className="menu-tool"
+                title="Code block (⇧⌘C)"
+                aria-label="Code block"
+                // Keep focus (and the selection) in the editor.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => editor.toggleCodeBlock()}
+            >
+                <IconCodeBlock />
+            </button>
         </div>
     );
 };

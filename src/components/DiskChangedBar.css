@@ -1,0 +1,38 @@
+.disk-changed-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    position: relative;
+    z-index: 1;
+}
+
+.disk-changed-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.disk-changed-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.disk-changed-btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--mat-control);
+    box-shadow: var(--edge-ring);
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.disk-changed-btn:hover {
+    background: var(--bg-hover);
+}
