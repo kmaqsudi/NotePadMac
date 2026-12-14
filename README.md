@@ -70,7 +70,7 @@ Pick **Settings → App theme → Dark**, or leave it on **Use system setting** 
 
 **💾 Files**
 - Auto-save for tabs that have a file
-- Restores your open tabs on relaunch
+- Remembers every tab, saved or not, across quits and crashes
 - Detects encoding and line endings
 - Opens `.txt`, `.md`, `.json`, `.yaml`, `.log`, source files and more
 - Print, with page options
@@ -161,6 +161,17 @@ gcloud logging read 'resource.type="k8s_container"' --limit 60
 ````
 
 Put the cursor on a block's top or bottom edge to see and edit the ` ``` ` line.
+
+## 💾 Sessions and backups
+
+Like Notepad++, NotepadMac never asks "save changes?" when you quit. Every tab comes back exactly as you left it, including untitled scratch tabs and unsaved edits to files, with the cursor where it was.
+
+- **Untitled tabs and unsaved edits** are backed up half a second after you stop typing, when you switch away from the app, and as you quit.
+- **Saved files** are read fresh from disk on launch, so changes made elsewhere show up.
+- **If a file changes on disk** while you have unsaved edits to it, NotepadMac shows your edits and asks whether to keep them or load the file instead.
+- **A saved file that has been deleted** is dropped from the tab list on launch, since there is nothing left to restore.
+
+Everything lives in `~/Library/Application Support/com.kmaqsudi.notepad/`: `session.json` holds the tab list, and `backup/` holds one text file per unsaved tab. Each write goes to a temporary file first and is then renamed into place, so a crash can't leave a half-written backup. If `session.json` is ever unreadable, it and its backups are set aside with an `-unreadable-` suffix, not deleted.
 
 ---
 

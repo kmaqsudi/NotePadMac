@@ -19,6 +19,19 @@ function firstLineOf(text: string) {
     return nl === -1 ? text : text.slice(0, nl);
 }
 
+/**
+ * The CSP nonce Tauri stamps on the page's own style tags. Tauri adds a nonce
+ * to the policy's style-src, and once a nonce is there browsers ignore
+ * 'unsafe-inline', so CodeMirror's injected <style> (all of its layout: the
+ * flex scroller, cursor, selection) would be blocked. Handing CodeMirror the
+ * same nonce lets its styles in without loosening the policy. In a plain
+ * browser (dev) there is no nonce and nothing to do.
+ */
+function cspNonce(): string | null {
+    const el = document.querySelector<HTMLElement>('style[nonce], script[nonce]');
+    return el ? el.nonce || el.getAttribute('nonce') || null : null;
+}
+
 /** Cursor offset for a saved 1-based line/column, clamped to the document. */
 function offsetFor(state: EditorState, line: number, col: number) {
     const ln = state.doc.line(Math.min(Math.max(1, line), state.doc.lines));
@@ -43,6 +56,7 @@ export const Editor: React.FC = () => {
 
     /** Built once: the parts that never change between tabs. */
     const baseExtensions = useRef([
+        cspNonce() ? EditorView.cspNonce.of(cspNonce()!) : [],
         history(),
         drawSelection(),
         EditorState.allowMultipleSelections.of(false),

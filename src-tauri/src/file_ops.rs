@@ -1,4 +1,5 @@
 use crate::models::FileContent;
+use crate::session::remember_mtime;
 use encoding_rs::*;
 use std::fs;
 use std::path::Path;
@@ -63,6 +64,7 @@ pub fn read_file(path: String) -> Result<FileContent, String> {
     let content_str = decoded.to_string();
     let line_ending = detect_line_ending(&content_str);
     let normalized = normalize_line_endings(&content_str);
+    remember_mtime(&path);
 
     Ok(FileContent {
         content: normalized,
@@ -86,5 +88,7 @@ pub fn write_file(
         return Err("Failed to encode file content".to_string());
     }
 
-    fs::write(Path::new(&path), &*encoded).map_err(|e| e.to_string())
+    fs::write(Path::new(&path), &*encoded).map_err(|e| e.to_string())?;
+    remember_mtime(&path);
+    Ok(())
 }
