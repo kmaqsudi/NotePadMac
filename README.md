@@ -1,30 +1,31 @@
 <div align="center">
 
-<img src="Logo/night-pad.svg" alt="NotepadMac icon" width="120" />
+<img src="Logo/night-pad.svg" alt="SalmaNotes icon" width="120" />
 
-# NotepadMac
+# SalmaNotes
 
-**The notepad your Mac should have shipped with.**
+**A notepad for Mac.**
 
 Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style code blocks, and a Dracula dark mode.
 
-[![Release](https://img.shields.io/github/v/release/kmaqsudi/NotePadMac?style=flat-square&color=bd93f9&labelColor=282a36)](https://github.com/kmaqsudi/NotePadMac/releases/latest)
+[![Release](https://img.shields.io/github/v/release/kmaqsudi/SalmaNotes?style=flat-square&color=bd93f9&labelColor=282a36)](https://github.com/kmaqsudi/SalmaNotes/releases/latest)
 [![macOS 11+](https://img.shields.io/badge/macOS-11%2B-8be9fd?style=flat-square&labelColor=282a36)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-50fa7b?style=flat-square&labelColor=282a36)](LICENSE)
 
 <br />
 
-<img src="assets/demo.gif" alt="NotepadMac in Dracula dark mode: the Edit menu, then a Slack style code block with highlighted Python" width="820" />
+<img src="assets/demo.gif" alt="SalmaNotes in Dracula dark mode: the Edit menu, then a Slack style code block with highlighted Python" width="820" />
 
 </div>
 
 <br />
 
-## Why NotepadMac
+## Why SalmaNotes
 
 - **Your tabs are always there.** Quit, crash or restart: every tab comes back, saved or not.
 - **Live Markdown.** Paste notes from Claude or Obsidian and tables, headings, bold and `code` render as you go.
-- **Slack style code blocks.** Notes stay plain text; drop in a block of Bash, Python or YAML and it's highlighted.
+- **Slack style code blocks.** Notes stay plain text; drop in a block of Bash, Python or YAML and it's highlighted, with a copy button.
+- **A file explorer.** Browse a folder in the sidebar and create files and folders without leaving the app.
 - **Auto-save** for files, with find and replace, word wrap and zoom.
 - **Dracula dark mode** or a clean light mode, following your Mac's appearance.
 - **Private.** No accounts, no telemetry, no network requests.
@@ -32,23 +33,23 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 ## Install
 
 ```bash
-brew tap kmaqsudi/notepadmac https://github.com/kmaqsudi/NotePadMac
+brew tap kmaqsudi/salmanotes https://github.com/kmaqsudi/SalmaNotes
 ```
 
 ```bash
-brew trust kmaqsudi/notepadmac
+brew trust kmaqsudi/salmanotes
 ```
 
 ```bash
-brew install --cask notepadmac
+brew install --cask salmanotes
 ```
 
-Upgrade with `brew upgrade --cask notepadmac`. On older Homebrew, skip `brew trust`.
+Upgrade with `brew upgrade --cask salmanotes`. On older Homebrew, skip `brew trust`.
 
-Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.2.1/NotepadMac_2.2.1_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/NotePadMac/releases/download/app-v2.2.1/NotepadMac_2.2.1_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
+Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.2.1/NotepadMac_2.2.1_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.2.1/NotepadMac_2.2.1_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
 
 ```bash
-xattr -cr /Applications/NotepadMac.app
+xattr -cr /Applications/SalmaNotes.app
 ```
 
 ## Live Markdown
@@ -69,9 +70,13 @@ print("Hello")
 ```
 ````
 
+## File explorer
+
+Choose **File → Open Folder…** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>) and the folder appears in the left sidebar. Click a file to open it. Use the buttons at the top, or right-click, to create a file or folder; a file named without an extension becomes a `.md` note. Hide the sidebar with **View → File Explorer** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>).
+
 ## Saved tabs
 
-NotepadMac never asks "save changes?". Untitled tabs and unsaved edits are backed up as you type and restored on launch, cursor and all. Saved files reopen fresh from disk. If a file changed on disk under your unsaved edits, you choose which version to keep.
+SalmaNotes never asks "save changes?". Untitled tabs and unsaved edits are backed up as you type and restored on launch, cursor and all. Saved files reopen fresh from disk. If a file changed on disk under your unsaved edits, you choose which version to keep.
 
 Backups live in `~/Library/Application Support/com.kmaqsudi.notepad/`.
 
@@ -84,17 +89,18 @@ Backups live in `~/Library/Application Support/com.kmaqsudi.notepad/`.
 | Save | <kbd>⌘</kbd><kbd>S</kbd> | Code block | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd> |
 | Close tab | <kbd>⌘</kbd><kbd>W</kbd> | Reopen closed tab | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>T</kbd> |
 | Print | <kbd>⌘</kbd><kbd>P</kbd> | Time and date | <kbd>F5</kbd> |
+| Open folder | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> | File explorer | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> |
 
 ## Build from source
 
 You need [Node.js](https://nodejs.org) 20.19+, [Rust](https://rustup.rs) and the Xcode command line tools.
 
 ```bash
-git clone https://github.com/kmaqsudi/NotePadMac.git
+git clone https://github.com/kmaqsudi/SalmaNotes.git
 ```
 
 ```bash
-cd NotePadMac && npm install
+cd SalmaNotes && npm install
 ```
 
 ```bash

@@ -244,7 +244,7 @@ export const Settings: React.FC = () => {
                                     <div className="settings-label-group">
                                         <span className="settings-label">Buy me a coffee</span>
                                         <span className="settings-desc">
-                                            NotepadMac is free and always will be. A coffee keeps it going.
+                                            SalmaNotes is free and always will be. A coffee keeps it going.
                                         </span>
                                     </div>
                                 </div>
@@ -264,14 +264,14 @@ export const Settings: React.FC = () => {
                 {/* About / Credits */}
                 <div className="settings-footer">
                     <div className="settings-about">
-                        <img src={logoUrl} alt="NotepadMac" className="settings-app-icon" />
+                        <img src={logoUrl} alt="SalmaNotes" className="settings-app-icon" />
                         <div className="settings-app-info">
-                            <span className="settings-app-name">NotepadMac</span>
+                            <span className="settings-app-name">SalmaNotes</span>
                             <span className="settings-app-version">Version {__APP_VERSION__}</span>
                         </div>
                     </div>
                     <a
-                        href="https://github.com/kmaqsudi/NotePadMac"
+                        href="https://github.com/kmaqsudi/SalmaNotes"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="settings-credit"

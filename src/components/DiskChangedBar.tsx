@@ -4,7 +4,7 @@ import './DiskChangedBar.css';
 
 /**
  * Shown on a tab restored with unsaved edits whose file was changed by
- * something else while NotepadMac was closed. Nothing is overwritten until
+ * something else while SalmaNotes was closed. Nothing is overwritten until
  * you choose.
  */
 export const DiskChangedBar: React.FC = () => {

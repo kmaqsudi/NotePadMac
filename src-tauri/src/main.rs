@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    notepadmac_lib::run()
+    salmanotes_lib::run()
 }

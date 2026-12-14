@@ -11,7 +11,7 @@ export const useWindowTitle = () => {
     const activeTabId = useEditorStore((s) => s.activeTabId);
     const activeTab = tabs.find((t) => t.id === activeTabId);
 
-    const title = activeTab ? `${activeTab.title}${activeTab.isDirty ? ' — Edited' : ''}` : 'NotepadMac';
+    const title = activeTab ? `${activeTab.title}${activeTab.isDirty ? ' — Edited' : ''}` : 'SalmaNotes';
 
     useEffect(() => {
         try {

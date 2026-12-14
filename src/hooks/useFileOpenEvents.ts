@@ -5,7 +5,7 @@ import { useFileOperations } from './useFileOperations';
 
 /**
  * Opens files handed to us by macOS: Finder double-click, "Open With", or
- * `open -a NotepadMac file.txt`. Without this, the file associations declared
+ * `open -a SalmaNotes file.txt`. Without this, the file associations declared
  * in tauri.conf.json would launch the app but never show the file.
  */
 export const useFileOpenEvents = () => {

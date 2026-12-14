@@ -96,7 +96,7 @@ pub fn run() {
             list_system_fonts,
         ])
         .on_window_event(|window, event| {
-            // The red close button. NotepadMac is one window, so closing it
+            // The red close button. SalmaNotes is one window, so closing it
             // quits; save the session first.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if !QUIT_READY.load(Ordering::SeqCst) {
@@ -121,7 +121,7 @@ pub fn run() {
         }
 
         // Fired when the app is asked to open files: Finder double-click,
-        // "Open With", or `open -a NotepadMac file.txt`. macOS only; the
+        // "Open With", or `open -a SalmaNotes file.txt`. macOS only; the
         // event doesn't exist elsewhere, and gating it lets the crate build
         // (and its tests run) on Linux too.
         #[cfg(any(target_os = "macos", target_os = "ios"))]
