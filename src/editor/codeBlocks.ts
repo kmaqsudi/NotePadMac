@@ -51,8 +51,7 @@ type BlockLang = 'bash' | 'python' | 'plain';
 
 /**
  * Maps a fence's info string to a language. An untagged fence is treated as
- * Bash: most blocks pasted into a notepad are commands, like the gcloud one in
- * the design mock-up.
+ * Bash: most blocks pasted into a notepad are shell commands.
  */
 export function blockLangFor(info: string): BlockLang {
     const tag = info.trim().toLowerCase();

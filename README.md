@@ -62,7 +62,7 @@ Pick **Settings → App theme → Dark**, or leave it on **Use system setting** 
 - Word wrap
 - Insert time and date (<kbd>F5</kbd>)
 - Zoom in and out
-- Slack-style code blocks with Bash and Python highlighting
+- Slack style code blocks, with Bash and Python highlighting
 - `.sh` and `.py` files (or a `#!` line) highlighted throughout
 
 </td>
@@ -70,7 +70,7 @@ Pick **Settings → App theme → Dark**, or leave it on **Use system setting** 
 
 **💾 Files**
 - Auto-save for tabs that have a file
-- Remembers every tab, saved or not, across quits and crashes
+- Saved tabs: every tab, saved or not, comes back after a quit or crash
 - Detects encoding and line endings
 - Opens `.txt`, `.md`, `.json`, `.yaml`, `.log`, source files and more
 - Print, with page options
@@ -136,7 +136,7 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 > xattr -cr /Applications/NotepadMac.app
 > ```
 
-## 🧩 Code blocks
+## 🧩 Slack style code blocks
 
 Text stays plain text. When you want code in a note, click the **code block** button at the right of the menu bar (or press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd>), the way you would in Slack. You get a bordered, monospaced box, and what you type inside it is highlighted.
 
@@ -146,7 +146,7 @@ Text stays plain text. When you want code in a note, click the **code block** bu
 - Typing ` ``` ` on its own line and pressing <kbd>Return</kbd> also opens a block.
 
 <div align="center">
-<img src="assets/code-blocks/code-blocks-dark.png" alt="A Bash and a Python code block in Dracula dark mode" width="760" />
+<img src="assets/code-blocks/code-blocks-dark.png" alt="A Slack style code block with a Python snippet, in Dracula dark mode" width="760" />
 </div>
 
 Blocks are highlighted as **Bash** unless you say otherwise. Hover a block and click the label in its top-right corner to switch between Bash, Python and plain text.
@@ -154,15 +154,16 @@ Blocks are highlighted as **Bash** unless you say otherwise. Hover a block and c
 In the file, a block is saved as an ordinary Markdown fence, so it still reads correctly in any other editor, on GitHub or pasted into Slack:
 
 ````text
-Check the job logs:
-```bash
-gcloud logging read 'resource.type="k8s_container"' --limit 60
+Slack style code block
+```python
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
 ```
 ````
 
 Put the cursor on a block's top or bottom edge to see and edit the ` ``` ` line.
 
-## 💾 Sessions and backups
+## 💾 Saved tabs
 
 Like Notepad++, NotepadMac never asks "save changes?" when you quit. Every tab comes back exactly as you left it, including untitled scratch tabs and unsaved edits to files, with the cursor where it was.
 
