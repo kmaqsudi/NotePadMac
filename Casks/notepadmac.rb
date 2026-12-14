@@ -1,9 +1,9 @@
 cask "notepadmac" do
   arch arm: "aarch64", intel: "x64"
 
-  version "2.1.0"
-  sha256 arm:   "f14684c3ad4bd7a168205a617d718961c8203c072d536fb953310a17cccfbd7b",
-         intel: "951772e9319899e42ae2155c75818f38e9cf04a5232dad594fe5f2acc7bceef9"
+  version "2.2.0"
+  sha256 arm:   "cc8dcab18f902cc4b65741de35fd3c76bed66d3bdedfd2b943fab49566f94f07",
+         intel: "47d89b917e2385ec8536c1cc60faf640dd355db896afa42d3e091a77e58db13e"
 
   url "https://github.com/kmaqsudi/NotePadMac/releases/download/app-v#{version}/NotepadMac_#{version}_#{arch}.dmg"
   name "NotepadMac"
