@@ -145,6 +145,10 @@ Text stays plain text. When you want code in a note, click the **code block** bu
 - Inside a block, it turns the block back into plain text.
 - Typing ` ``` ` on its own line and pressing <kbd>Return</kbd> also opens a block.
 
+<div align="center">
+<img src="assets/code-blocks/code-blocks-dark.png" alt="A Bash and a Python code block in Dracula dark mode" width="760" />
+</div>
+
 Blocks are highlighted as **Bash** unless you say otherwise. Hover a block and click the label in its top-right corner to switch between Bash, Python and plain text.
 
 In the file, a block is saved as an ordinary Markdown fence, so it still reads correctly in any other editor, on GitHub or pasted into Slack:
