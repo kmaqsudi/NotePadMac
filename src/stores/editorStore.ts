@@ -12,15 +12,12 @@ export interface Tab {
   cursorLine: number;
   cursorCol: number;
   scrollTop: number;
-  undoStack: string[];
-  redoStack: string[];
   lastSavedAt: number | null;
 }
 
 interface EditorState {
   tabs: Tab[];
   activeTabId: string;
-  sessionSaveTimer: ReturnType<typeof setTimeout> | null;
   /** Most-recently-closed first, capped. Drives Cmd+Shift+T. */
   closedTabs: Tab[];
 
@@ -30,6 +27,8 @@ interface EditorState {
   setActiveTab: (id: string) => void;
   updateContent: (id: string, content: string) => void;
   updateCursor: (id: string, line: number, col: number) => void;
+  /** One edit from the editor: new text (if it changed) and the cursor, in a single update. */
+  applyEditorChange: (id: string, content: string | null, line: number, col: number) => void;
   updateScrollTop: (id: string, scrollTop: number) => void;
   setFilePath: (id: string, path: string, title: string) => void;
   setClean: (id: string) => void;
@@ -48,10 +47,9 @@ interface EditorState {
     encoding: string;
     lineEnding: string;
   }) => void;
-  undo: (id: string) => void;
-  redo: (id: string) => void;
-  pushUndo: (id: string, content: string) => void;
 }
+
+let sessionSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 function generateId(): string {
   return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
@@ -122,8 +120,6 @@ function createDefaultTab(overrides?: Partial<Tab>, existing: Tab[] = []): Tab {
     cursorLine: 1,
     cursorCol: 1,
     scrollTop: 0,
-    undoStack: [],
-    redoStack: [],
     lastSavedAt: null,
     ...overrides,
   };
@@ -132,7 +128,6 @@ function createDefaultTab(overrides?: Partial<Tab>, existing: Tab[] = []): Tab {
 export const useEditorStore = create<EditorState>((set, get) => ({
   tabs: [createDefaultTab()],
   activeTabId: '',
-  sessionSaveTimer: null,
   closedTabs: [],
 
   addTab: (overrides) => {
@@ -188,25 +183,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     get().saveSession();
   },
 
-  pushUndo: (id, content) => {
-    set((state) => ({
-      tabs: state.tabs.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              undoStack: [...t.undoStack.slice(-50), content],
-              redoStack: [],
-            }
-          : t
-      ),
-    }));
-  },
 
   reopenClosedTab: () => {
     const [restored, ...rest] = get().closedTabs;
     if (!restored) return;
     // A fresh id, so reopening the same tab twice doesn't collide.
-    const tab: Tab = { ...restored, id: generateId(), undoStack: [], redoStack: [] };
+    const tab: Tab = { ...restored, id: generateId() };
     set((state) => ({
       tabs: [...state.tabs, tab],
       activeTabId: tab.id,
@@ -251,42 +233,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  undo: (id) => {
-    const tab = get().tabs.find((t) => t.id === id);
-    if (!tab || tab.undoStack.length === 0) return;
-    const prev = tab.undoStack[tab.undoStack.length - 1];
-    set((state) => ({
-      tabs: state.tabs.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              redoStack: [...t.redoStack, t.content],
-              undoStack: t.undoStack.slice(0, -1),
-              content: prev,
-              isDirty: true,
-            }
-          : t
-      ),
-    }));
-  },
 
-  redo: (id) => {
-    const tab = get().tabs.find((t) => t.id === id);
-    if (!tab || tab.redoStack.length === 0) return;
-    const next = tab.redoStack[tab.redoStack.length - 1];
+
+  applyEditorChange: (id, content, line, col) => {
     set((state) => ({
       tabs: state.tabs.map((t) =>
         t.id === id
-          ? {
-              ...t,
-              undoStack: [...t.undoStack, t.content],
-              redoStack: t.redoStack.slice(0, -1),
-              content: next,
-              isDirty: true,
-            }
+          ? content === null
+            ? { ...t, cursorLine: line, cursorCol: col }
+            : { ...t, content, isDirty: true, cursorLine: line, cursorCol: col }
           : t
       ),
     }));
+    if (content !== null) get().saveSession();
   },
 
   updateCursor: (id, line, col) => {
@@ -362,11 +321,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   saveSession: () => {
-    const state = get();
-    if (state.sessionSaveTimer) {
-      clearTimeout(state.sessionSaveTimer);
-    }
-    const timer = setTimeout(async () => {
+    // Kept outside the store: a timer handle is not UI state, and setting it
+    // in the store would re-render every subscriber on every keystroke.
+    if (sessionSaveTimer) clearTimeout(sessionSaveTimer);
+    sessionSaveTimer = setTimeout(async () => {
       const current = get();
       try {
         await invoke('save_session', {
@@ -390,7 +348,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         console.error('Failed to save session:', err);
       }
     }, 500);
-    set({ sessionSaveTimer: timer });
   },
 
   loadSession: async () => {
@@ -424,8 +381,6 @@ export const useEditorStore = create<EditorState>((set, get) => ({
             cursorLine: t.cursor_line,
             cursorCol: t.cursor_col,
             scrollTop: t.scroll_top,
-            undoStack: [],
-            redoStack: [],
             lastSavedAt: null,
           }))),
           activeTabId: session.active_tab_id,

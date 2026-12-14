@@ -9,7 +9,7 @@ import './PrintDocument.css';
  *
  * Printing renders the live webview, so this sits outside `.app` and the print
  * stylesheet swaps the two: chrome hidden, this shown. It exists because a
- * <textarea> prints only the box you can see on screen; a block of text flows
+ * scrolling editor prints only the box you can see on screen; a block of text flows
  * across as many pages as it needs.
  */
 export const PrintDocument: React.FC = () => {

@@ -62,6 +62,8 @@ Pick **Settings → App theme → Dark**, or leave it on **Use system setting** 
 - Word wrap
 - Insert time and date (<kbd>F5</kbd>)
 - Zoom in and out
+- Slack-style code blocks with Bash and Python highlighting
+- `.sh` and `.py` files (or a `#!` line) highlighted throughout
 
 </td>
 <td width="50%" valign="top">
@@ -134,6 +136,28 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 > xattr -cr /Applications/NotepadMac.app
 > ```
 
+## 🧩 Code blocks
+
+Text stays plain text. When you want code in a note, click the **code block** button at the right of the menu bar (or press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd>), the way you would in Slack. You get a bordered, monospaced box, and what you type inside it is highlighted.
+
+- On an empty line, the button opens an empty block with the cursor inside.
+- With text selected, or on a line of text, it wraps those lines in a block.
+- Inside a block, it turns the block back into plain text.
+- Typing ` ``` ` on its own line and pressing <kbd>Return</kbd> also opens a block.
+
+Blocks are highlighted as **Bash** unless you say otherwise. Hover a block and click the label in its top-right corner to switch between Bash, Python and plain text.
+
+In the file, a block is saved as an ordinary Markdown fence, so it still reads correctly in any other editor, on GitHub or pasted into Slack:
+
+````text
+Check the job logs:
+```bash
+gcloud logging read 'resource.type="k8s_container"' --limit 60
+```
+````
+
+Put the cursor on a block's top or bottom edge to see and edit the ` ``` ` line.
+
 ---
 
 ## ⌨️ Keyboard shortcuts
@@ -147,6 +171,7 @@ Update later with `brew upgrade --cask notepadmac`, remove with `brew uninstall 
 | Print | <kbd>⌘</kbd> <kbd>P</kbd> | | Zoom in / out | <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>-</kbd> |
 | Close tab | <kbd>⌘</kbd> <kbd>W</kbd> | | Reset zoom | <kbd>⌘</kbd> <kbd>0</kbd> |
 | Time / date | <kbd>F5</kbd> | | Select all | <kbd>⌘</kbd> <kbd>A</kbd> |
+| Code block | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> | | | |
 
 ---
 
