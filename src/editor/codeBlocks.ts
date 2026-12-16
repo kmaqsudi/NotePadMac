@@ -376,8 +376,55 @@ const proseEnter: Command = (view) => {
         return true;
     }
 
+    if (continueList(view)) return true;
     return insertNewline(view);
 };
+
+/** A list item or quote line: indentation, then the marker and its space. */
+const LIST_ITEM = /^(\s*)(?:([-*+])\s+\[[ xX]\]\s+|([-*+])\s+|(\d+)([.)])\s+|(>)\s?)/;
+
+/**
+ * Enter in a list starts the next item: a new unchecked box after a
+ * checklist item, the next number after a numbered one, another bullet or
+ * quote line. Enter on an item with nothing in it ends the list instead.
+ */
+function continueList(view: EditorView): boolean {
+    const { state } = view;
+    const head = state.selection.main.head;
+    const line = state.doc.lineAt(head);
+    const m = LIST_ITEM.exec(line.text);
+    if (!m) return false;
+    const prefixEnd = line.from + m[0].length;
+    if (head < prefixEnd) return false;
+    const indent = m[1];
+
+    if (line.text.slice(m[0].length).trim() === '') {
+        // Empty item: drop its marker and leave a plain line.
+        view.dispatch({
+            changes: { from: line.from, to: line.to, insert: '' },
+            selection: { anchor: line.from },
+            scrollIntoView: true,
+            userEvent: 'delete',
+        });
+        return true;
+    }
+
+    let next: string;
+    if (m[2]) next = `${m[2]} [ ] `;
+    else if (m[3]) next = `${m[3]} `;
+    else if (m[4]) next = `${Number(m[4]) + 1}${m[5]} `;
+    else next = '> ';
+    // Splitting an item: the spaces at the split don't carry into the new one.
+    const spaces = /^[ \t]*/.exec(state.sliceDoc(head, line.to))![0].length;
+    const insert = '\n' + indent + next;
+    view.dispatch({
+        changes: { from: head, to: head + spaces, insert },
+        selection: { anchor: head + insert.length },
+        scrollIntoView: true,
+        userEvent: 'input',
+    });
+    return true;
+}
 
 /**
  * The code-block button. Inside a block, removes its fences. Otherwise wraps
