@@ -179,6 +179,7 @@ export class ImageWidget extends WidgetType {
         if (this.width) img.style.width = `${this.width}px`;
         img.addEventListener('load', () => view.requestMeasure());
         wrap.appendChild(img);
+        wrap.appendChild(this.resizeHandle(view, wrap, img));
         const shown = this.embed ? srcForEmbed(this.target, this.ctx) : srcFor(this.target);
         shown.then(
             (src) => {
@@ -192,17 +193,86 @@ export class ImageWidget extends WidgetType {
                 view.requestMeasure();
             }
         );
-        if (!/^(https?:|data:)/i.test(this.target)) wrap.title = this.target;
         return wrap;
+    }
+
+    /**
+     * Corner handle: drag to resize. The new width is written into the link
+     * (`![|300](...)` or `![[pic.png|300]]`), so it is kept in the file.
+     */
+    private resizeHandle(view: EditorView, wrap: HTMLElement, img: HTMLImageElement) {
+        const handle = document.createElement('span');
+        handle.className = 'cm-md-image-handle';
+        handle.title = 'Drag to resize';
+        const label = document.createElement('span');
+        label.className = 'cm-md-image-size';
+        handle.addEventListener('pointerdown', (down) => {
+            if (down.button !== 0) return;
+            down.preventDefault();
+            down.stopPropagation();
+            handle.setPointerCapture(down.pointerId);
+            const startX = down.clientX;
+            const startW = img.getBoundingClientRect().width;
+            const limit = wrap.parentElement ? wrap.parentElement.getBoundingClientRect().width : Infinity;
+            let width = Math.round(startW);
+            wrap.classList.add('is-resizing');
+            wrap.appendChild(label);
+            const move = (e: PointerEvent) => {
+                width = Math.round(Math.max(40, Math.min(limit, startW + e.clientX - startX)));
+                img.style.width = `${width}px`;
+                label.textContent = `${width} px`;
+            };
+            const end = (e: PointerEvent) => {
+                handle.removeEventListener('pointermove', move);
+                handle.removeEventListener('pointerup', end);
+                handle.removeEventListener('pointercancel', end);
+                wrap.classList.remove('is-resizing');
+                label.remove();
+                if (e.type === 'pointerup' && Math.abs(width - Math.round(startW)) >= 2) {
+                    setImageWidth(view, view.posAtDOM(wrap), width);
+                } else {
+                    img.style.width = this.width ? `${this.width}px` : '';
+                }
+            };
+            handle.addEventListener('pointermove', move);
+            handle.addEventListener('pointerup', end);
+            handle.addEventListener('pointercancel', end);
+        });
+        return handle;
     }
 
     get estimatedHeight() {
         return 120;
     }
 
-    ignoreEvent() {
-        return false;
+    /** The editor leaves the resize handle to the widget. */
+    ignoreEvent(event: Event) {
+        return !!(event.target as Element | null)?.closest?.('.cm-md-image-handle');
     }
+}
+
+/** Writes a width into the image link at `pos` (its start or end). */
+export function setImageWidth(view: EditorView, pos: number, width: number): boolean {
+    const line = view.state.doc.lineAt(pos);
+    const at = pos - line.from;
+    const md = new RegExp(IMAGE_LINK.source, 'g');
+    for (const m of line.text.matchAll(md)) {
+        const start = m.index!;
+        if (at < start || at > start + m[0].length) continue;
+        const { alt } = splitAlt(m[1]);
+        const from = line.from + start + 2;
+        view.dispatch({ changes: { from, to: from + m[1].length, insert: `${alt}|${width}` }, userEvent: 'input.resize' });
+        return true;
+    }
+    for (const m of line.text.matchAll(/!\[\[([^\]\n]+)\]\]/g)) {
+        const start = m.index!;
+        if (at < start || at > start + m[0].length) continue;
+        const name = m[1].split('|')[0];
+        const from = line.from + start + 3;
+        view.dispatch({ changes: { from, to: from + m[1].length, insert: `${name}|${width}` }, userEvent: 'input.resize' });
+        return true;
+    }
+    return false;
 }
 
 /** Width from Obsidian's `![alt|300](...)` / `![[pic.png|300]]`, and the alt text without it. */
@@ -218,11 +288,48 @@ export function splitAlt(alt: string): { alt: string; width: number | null } {
 /* ------------------------------------------------------------------ */
 
 /** The Markdown link for a saved image: relative beside a note, absolute otherwise. */
-export function linkFor(path: string, ctx: NoteContext): string {
+export function linkFor(path: string, ctx: NoteContext, width: number | null = null): string {
     let target = path;
     if (ctx.dir && path.startsWith(ctx.dir + '/')) target = path.slice(ctx.dir.length + 1);
     if (/[\s()<>]/.test(target)) target = `<${target}>`;
-    return `![](${target})`;
+    return `![${width ? `|${width}` : ''}](${target})`;
+}
+
+/**
+ * The width a PNG was on screen, when it says so. A Retina screenshot is
+ * saved at twice the pixels it showed, with 144 dpi recorded in its pHYs
+ * chunk (72 dpi is 1x). Shown at its pixel size it would look twice as big
+ * as what was captured. Null when the file records no Retina scale.
+ */
+export function pngDisplayWidth(bytes: Uint8Array): number | null {
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    if (bytes.length < 33 || sig.some((b, i) => bytes[i] !== b)) return null;
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = dv.getUint32(16);
+    for (let at = 8; at + 12 <= bytes.length; ) {
+        const len = dv.getUint32(at);
+        const type = String.fromCharCode(bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]);
+        if (type === 'pHYs' && len >= 9 && at + 17 <= bytes.length) {
+            const perMetre = dv.getUint32(at + 8);
+            const unit = bytes[at + 16];
+            if (unit !== 1) return null;
+            const scale = Math.round((perMetre * 0.0254) / 72);
+            return scale >= 2 ? Math.round(width / scale) : null;
+        }
+        if (type === 'IDAT' || type === 'IEND') return null;
+        at += 12 + len;
+    }
+    return null;
+}
+
+async function displayWidth(path: string, bytes?: Uint8Array): Promise<number | null> {
+    if (!/\.png$/i.test(path)) return null;
+    try {
+        bytes ??= new Uint8Array(await invoke<ArrayBuffer>('read_image', { path }));
+        return pngDisplayWidth(bytes);
+    } catch {
+        return null;
+    }
 }
 
 function stamp(): string {
@@ -259,9 +366,11 @@ export async function importImageFile(src: string, ctx: NoteContext): Promise<st
 }
 
 /** Inserts links to saved images at `pos` (or over the selection), each on its own line. */
-export function insertImageLinks(view: EditorView, paths: string[], pos?: number) {
+export async function insertImageLinks(view: EditorView, paths: string[], pos?: number, known?: Map<string, Uint8Array>) {
     if (paths.length === 0) return;
+    const widths = await Promise.all(paths.map((p) => displayWidth(p, known?.get(p))));
     const ctx = view.state.facet(noteContext);
+    if (pos !== undefined) pos = Math.min(pos, view.state.doc.length);
     const sel = view.state.selection.main;
     const from = pos ?? sel.from;
     const to = pos ?? sel.to;
@@ -269,7 +378,7 @@ export function insertImageLinks(view: EditorView, paths: string[], pos?: number
     const before = from > line.from && view.state.sliceDoc(from - 1, from) !== '\n' ? '\n' : '';
     const endLine = view.state.doc.lineAt(to);
     const after = to < endLine.to ? '\n' : '';
-    const insert = before + paths.map((p) => linkFor(p, ctx)).join('\n') + after;
+    const insert = before + paths.map((p, i) => linkFor(p, ctx, widths[i])).join('\n') + after;
     view.dispatch({
         changes: { from, to, insert },
         selection: EditorSelection.cursor(from + insert.length - after.length),
@@ -293,14 +402,18 @@ function imageFiles(data: DataTransfer | null | undefined): File[] {
 async function insertFiles(view: EditorView, files: File[], pos?: number) {
     const ctx = view.state.facet(noteContext);
     const paths: string[] = [];
+    const known = new Map<string, Uint8Array>();
     for (const file of files) {
         try {
-            paths.push(await saveImageBytes(new Uint8Array(await file.arrayBuffer()), file.type, ctx));
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const path = await saveImageBytes(bytes, file.type, ctx);
+            paths.push(path);
+            known.set(path, bytes);
         } catch (err) {
             console.error('Could not save image:', err);
         }
     }
-    insertImageLinks(view, paths, pos);
+    await insertImageLinks(view, paths, pos, known);
 }
 
 async function pasteFromSystem(view: EditorView) {
@@ -311,7 +424,7 @@ async function pasteFromSystem(view: EditorView) {
             tabId: ctx.tabId,
             name: `pasted-image-${stamp()}.png`,
         });
-        if (path) insertImageLinks(view, [path]);
+        if (path) await insertImageLinks(view, [path]);
     } catch (err) {
         console.error('Could not paste image:', err);
     }
@@ -369,7 +482,7 @@ export async function insertImagePaths(view: EditorView, files: string[], pos?: 
             console.error('Could not add image:', err);
         }
     }
-    insertImageLinks(view, paths, pos);
+    await insertImageLinks(view, paths, pos);
 }
 
 /* ------------------------------------------------------------------ */
