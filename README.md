@@ -71,7 +71,7 @@ The buttons are greyed out for `.py` and `.sh` files, which are shown as code. H
 
 ## Images
 
-Paste a screenshot (<kbd>⌘</kbd><kbd>V</kbd>), drag an image in from Finder, or use the toolbar's image button. The image is saved in an `attachments` folder next to the note and linked with ordinary Markdown, `![](attachments/pasted-image-20261216-101500.png)`, so it shows up wherever the note is opened. The picture appears in place of the link; put the cursor on that line to edit the link. Obsidian's `![[image.png]]` embeds show too, found next to the note or anywhere in the folder open in the sidebar. Add a width with `![[image.png|300]]` or `![alt|300](path)`.
+Paste a screenshot (<kbd>⌘</kbd><kbd>V</kbd>), drag an image in from Finder, or use the toolbar's image button. The image is saved in an `attachments` folder next to the note and linked with ordinary Markdown, `![](attachments/pasted-image-20261216-101500.png)`, so it shows up wherever the note is opened. The picture appears in place of the link; put the cursor on that line to edit the link. Obsidian's `![[image.png]]` embeds show too, found next to the note or anywhere in the folder open in the sidebar. To resize an image, hover it and drag the dot at its bottom-right corner; the width is saved in the link (`![|300](path)`, or `![[image.png|300]]` for embeds), which Obsidian reads too. You can also type the width yourself. Retina screenshots come in at the size they were on screen rather than twice as big.
 
 In an untitled tab, images wait in the app's own folder and move next to the note when you first save it.
 
