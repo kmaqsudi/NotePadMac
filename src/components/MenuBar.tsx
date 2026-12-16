@@ -4,6 +4,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useFileOperations } from '../hooks/useFileOperations';
 import { usePrint } from '../hooks/usePrint';
 import * as editor from '../editor/bridge';
+import { useUpdateStore } from '../stores/updateStore';
 import './MenuBar.css';
 
 // Lucide Icons (inline SVG components)
@@ -61,9 +62,9 @@ const IconReplace = () => (
 const IconSelectAll = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /></svg>
 );
-/** A page with </> on it: Slack's code-block button. */
+/** </> on a box: Slack's code-block button. */
 const IconCodeBlock = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m10 9-3 3 3 3" /><path d="m14 9 3 3-3 3" /></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 3.5-3 3 3 3" /><path d="m12.5 3.5 3 3-3 3" /><path d="m10 2-2 9" /><path d="M18 5h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6" /></svg>
 );
 const IconClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
@@ -82,6 +83,9 @@ const IconWrapText = () => (
 );
 const IconPanelBottom = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><line x1="3" x2="21" y1="15" y2="15" /></svg>
+);
+const IconDownload = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
 );
 const IconToolbar = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><line x1="3" x2="21" y1="9" y2="9" /></svg>
@@ -155,6 +159,8 @@ export const MenuBar: React.FC = () => {
         { label: 'Save As...', shortcut: '⇧⌘S', icon: <IconSaveAs />, action: onSaveAs },
         { label: '', divider: true },
         { label: 'Print...', shortcut: '⌘P', icon: <IconPrinter />, action: () => { setOpenMenu(null); void print(); } },
+        { label: '', divider: true },
+        { label: 'Check for Updates...', icon: <IconDownload />, action: () => { setOpenMenu(null); void useUpdateStore.getState().check(true); } },
         { label: '', divider: true },
         { label: 'Close Tab', shortcut: '⌘W', icon: <IconX />, action: () => { setOpenMenu(null); const tab = editorStore.getActiveTab(); if (tab) editorStore.closeTab(tab.id); } },
     ];

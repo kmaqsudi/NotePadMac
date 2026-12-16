@@ -49,6 +49,12 @@ jobs:
       - run: npm ci
 
       - name: Build app
+        # Signs the in-app update bundle (SalmaNotes.app.tar.gz). The public
+        # half of this key is in tauri.conf.json; the app installs only
+        # updates signed with it.
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --target ${{ matrix.target }} --bundles app,dmg
 
       - name: Collect DMG
@@ -58,6 +64,10 @@ jobs:
           mkdir -p out
           cp "$SRC" "out/SalmaNotes_${VERSION}_${{ matrix.arch }}.dmg"
           shasum -a 256 out/*.dmg | awk '{print $1}' > "out/${{ matrix.arch }}.sha256"
+          # The in-app updater's download and its signature.
+          BUNDLE=src-tauri/target/${{ matrix.target }}/release/bundle/macos
+          cp "$BUNDLE/SalmaNotes.app.tar.gz" "out/SalmaNotes_${VERSION}_${{ matrix.arch }}.app.tar.gz"
+          cp "$BUNDLE/SalmaNotes.app.tar.gz.sig" "out/SalmaNotes_${VERSION}_${{ matrix.arch }}.app.tar.gz.sig"
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -84,15 +94,36 @@ jobs:
         with:
           node-version: 22
 
+      - name: Write latest.json for the in-app updater
+        run: |
+          VERSION="${TAG#app-v}"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          VERSION="$VERSION" BASE="$BASE" node -e '
+            const fs = require("fs");
+            const { VERSION, BASE } = process.env;
+            const entry = (arch) => ({
+              signature: fs.readFileSync(`out/SalmaNotes_${VERSION}_${arch}.app.tar.gz.sig`, "utf8").trim(),
+              url: `${BASE}/SalmaNotes_${VERSION}_${arch}.app.tar.gz`,
+            });
+            fs.writeFileSync("out/latest.json", JSON.stringify({
+              version: VERSION,
+              notes: `SalmaNotes ${VERSION}`,
+              pub_date: new Date().toISOString(),
+              platforms: { "darwin-aarch64": entry("aarch64"), "darwin-x86_64": entry("x64") },
+            }, null, 2));
+          '
+          cat out/latest.json
+
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${TAG#app-v}"
+          ASSETS="out/*.dmg out/*.app.tar.gz out/latest.json"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" out/*.dmg --clobber
+            gh release upload "$TAG" $ASSETS --clobber
           else
-            gh release create "$TAG" out/*.dmg \
+            gh release create "$TAG" $ASSETS \
               --title "SalmaNotes v${VERSION}" \
               --notes "Install with Homebrew:
 

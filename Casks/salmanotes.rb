@@ -15,6 +15,8 @@ cask "salmanotes" do
     strategy :github_latest
   end
 
+  # The app updates itself (File → Check for Updates…).
+  auto_updates true
   depends_on :macos
 
   app "SalmaNotes.app"

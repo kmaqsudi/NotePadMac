@@ -6,6 +6,7 @@ import { Editor } from './components/Editor';
 import { FileExplorer } from './components/FileExplorer';
 import { FindReplace } from './components/FindReplace';
 import { DiskChangedBar } from './components/DiskChangedBar';
+import { UpdateBar } from './components/UpdateBar';
 import { StatusBar } from './components/StatusBar';
 import { Settings } from './components/Settings';
 import { PrintDocument } from './components/PrintDocument';
@@ -18,6 +19,7 @@ import { useWindowTitle } from './hooks/useWindowTitle';
 import { useFileOpenEvents } from './hooks/useFileOpenEvents';
 import { useSessionPersistence } from './hooks/useSessionPersistence';
 import { useAppIcon } from './hooks/useAppIcon';
+import { useUpdateChecks } from './hooks/useUpdateChecks';
 import './App.css';
 
 function App() {
@@ -30,6 +32,7 @@ function App() {
   useFileOpenEvents();
   useSessionPersistence();
   useAppIcon();
+  useUpdateChecks();
 
   useEffect(() => {
     loadSession();
@@ -44,6 +47,7 @@ function App() {
           <div className="workspace">
             <MenuBar />
             <FormatToolbar />
+            <UpdateBar />
             <FindReplace />
             <DiskChangedBar />
             <Editor />
