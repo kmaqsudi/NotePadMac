@@ -1,9 +1,9 @@
 cask "salmanotes" do
   arch arm: "aarch64", intel: "x64"
 
-  version "2.6.0"
-  sha256 arm:   "bdff9054d9c6df1e5bdb22f559623a0a34406ea806acb73109a928ae1d813fa3",
-         intel: "7b172eeedd4d5227e96dea52d1b2ca3f6382569d3a27c760de4dc3872727dfd5"
+  version "2.7.0"
+  sha256 arm:   "c628b452e425d5b2b03f7e0e1dfe113de1ca6c42e8beefc49931ea7b2a2124cc",
+         intel: "c2d828e5d728ce2bee8729379e3559f057e7517f20b8884287a156a8d83de69e"
 
   url "https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v#{version}/SalmaNotes_#{version}_#{arch}.dmg"
   name "SalmaNotes"
