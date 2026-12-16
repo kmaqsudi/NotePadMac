@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::UNIX_EPOCH;
 
-fn app_dir() -> PathBuf {
+pub(crate) fn app_dir() -> PathBuf {
     #[cfg(test)]
     if let Some(dir) = tests::data_dir() {
         return dir;

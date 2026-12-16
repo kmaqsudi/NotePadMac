@@ -33,6 +33,7 @@
     --md-table-head: rgba(20, 22, 26, 0.04);
     --md-table-text: rgba(20, 22, 26, 0.82);
     --md-bullet: #0e7490;
+    --md-highlight: rgba(255, 214, 10, 0.42);
 }
 
 [data-theme='dark'] .editor-container {
@@ -61,6 +62,7 @@
     --md-table-head: rgba(68, 71, 90, 0.45);
     --md-table-text: rgba(248, 248, 242, 0.86);
     --md-bullet: var(--dracula-cyan);
+    --md-highlight: rgba(241, 250, 140, 0.28);
 }
 
 /* ---------- CodeMirror shell ---------- */
@@ -492,4 +494,48 @@
     background: var(--md-table-head);
     font-weight: 700;
     color: var(--text-primary);
+}
+
+/* ---------- Highlight, underline ---------- */
+
+.cm-md-preview .cm-md-highlight {
+    background: var(--md-highlight);
+    border-radius: 2px;
+    padding: 0 1px;
+}
+
+.cm-md-preview .cm-md-underline {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* ---------- Images ---------- */
+
+.cm-md-image {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: bottom;
+    line-height: 0;
+}
+
+/* While the link is being edited, the picture sits under it. */
+.cm-md-image-below {
+    display: block;
+    margin: 4px 0 6px;
+}
+
+.cm-md-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    cursor: default;
+}
+
+.cm-md-image-missing {
+    line-height: normal;
+    padding: 2px 8px;
+    border: 1px dashed var(--md-table-border);
+    border-radius: 6px;
+    color: var(--md-mark);
+    font-size: 0.85em;
 }

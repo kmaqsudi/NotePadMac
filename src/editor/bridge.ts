@@ -7,6 +7,8 @@
 import { EditorView } from '@codemirror/view';
 import { undo as cmUndo, redo as cmRedo, selectAll as cmSelectAll } from '@codemirror/commands';
 import { toggleCodeBlock as cmToggleCodeBlock } from './codeBlocks';
+import { InlineFormat, LineFormat, canFormat, insertLink, insertTable, toggleInline, toggleLine } from './formatting';
+import { pickImages } from './images';
 
 let current: EditorView | null = null;
 
@@ -80,3 +82,32 @@ export function toggleCodeBlock() {
     cmToggleCodeBlock(view);
     view.focus();
 }
+
+/* ---------- formatting toolbar ---------- */
+
+type Listener = (view: EditorView) => void;
+const listeners = new Set<Listener>();
+
+/** Called by the editor after any change of text, selection or settings. */
+export function emitEditorUpdate(view: EditorView) {
+    for (const l of listeners) l(view);
+}
+
+/** Lets the toolbar follow the cursor (which buttons are lit). */
+export function onEditorUpdate(listener: Listener): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+function run(command: (view: EditorView) => unknown) {
+    const view = current;
+    if (!view || !canFormat(view)) return;
+    command(view);
+    view.focus();
+}
+
+export const formatInline = (fmt: InlineFormat) => run((v) => toggleInline(v, fmt));
+export const formatLine = (fmt: LineFormat) => run((v) => toggleLine(v, fmt));
+export const formatLink = () => run(insertLink);
+export const formatTable = () => run(insertTable);
+export const formatImage = () => run((v) => pickImages(v));

@@ -83,6 +83,9 @@ const IconWrapText = () => (
 const IconPanelBottom = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><line x1="3" x2="21" y1="15" y2="15" /></svg>
 );
+const IconToolbar = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><line x1="3" x2="21" y1="9" y2="9" /></svg>
+);
 const IconCheck = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
 );
@@ -181,6 +184,7 @@ export const MenuBar: React.FC = () => {
         { label: '', divider: true },
         { label: 'Word Wrap', icon: <IconWrapText />, toggle: true, checked: settingsStore.wordWrap, action: () => { setOpenMenu(null); settingsStore.toggleWordWrap(); } },
         { label: 'File Explorer', shortcut: '⇧⌘E', icon: <IconSidebar />, toggle: true, checked: settingsStore.showExplorer, action: () => { setOpenMenu(null); settingsStore.toggleExplorer(); } },
+        { label: 'Toolbar', icon: <IconToolbar />, toggle: true, checked: settingsStore.showToolbar, action: () => { setOpenMenu(null); settingsStore.toggleToolbar(); } },
         { label: 'Render Markdown', icon: <IconMarkdown />, toggle: true, checked: settingsStore.renderMarkdown, action: () => { setOpenMenu(null); settingsStore.toggleRenderMarkdown(); } },
         { label: 'Status Bar', icon: <IconPanelBottom />, toggle: true, checked: settingsStore.showStatusBar, action: () => { setOpenMenu(null); settingsStore.toggleStatusBar(); } },
     ];
@@ -232,17 +236,6 @@ export const MenuBar: React.FC = () => {
                     )}
                 </div>
             ))}
-            <div className="menu-bar-spacer" />
-            <button
-                className="menu-tool"
-                title="Code block (⇧⌘C)"
-                aria-label="Code block"
-                // Keep focus (and the selection) in the editor.
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => editor.toggleCodeBlock()}
-            >
-                <IconCodeBlock />
-            </button>
         </div>
     );
 };

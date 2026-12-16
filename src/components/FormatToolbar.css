@@ -1,0 +1,115 @@
+/* Formatting row under the File / Edit / View menus. Same band as the menu
+   row, so the two read as one piece of chrome. */
+.format-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px 2px;
+    overflow: hidden;
+    user-select: none;
+    background: var(--mat-menubar);
+}
+
+.fmt-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: default;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.fmt-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.fmt-btn:active:not(:disabled) {
+    background: var(--bg-active);
+}
+
+.fmt-btn.is-active {
+    background: var(--bg-active);
+    color: var(--accent-color, var(--text-primary));
+}
+
+.fmt-btn:disabled,
+.fmt-select:disabled {
+    opacity: 0.35;
+}
+
+.fmt-sep {
+    flex-shrink: 0;
+    width: 1px;
+    height: 16px;
+    margin: 0 5px;
+    background: var(--border-color);
+}
+
+.fmt-spacer {
+    flex: 1;
+    min-width: 8px;
+}
+
+.fmt-select {
+    flex-shrink: 0;
+    height: 24px;
+    padding: 0 4px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: default;
+}
+
+.fmt-select:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.fmt-select:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.fmt-heading {
+    width: 110px;
+}
+
+.fmt-size {
+    width: 52px;
+    margin-left: 2px;
+}
+
+.fmt-font {
+    display: flex;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* Small windows: drop the font controls first, then the less used buttons. */
+@media (max-width: 760px) {
+    .fmt-font,
+    .fmt-size {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .fmt-btn[data-fmt='highlight'],
+    .fmt-btn[data-fmt='strike'],
+    .fmt-btn[data-fmt='quote'],
+    .fmt-btn[data-fmt='table'] {
+        display: none;
+    }
+}
