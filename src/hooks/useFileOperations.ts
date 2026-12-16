@@ -3,6 +3,28 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
+import { applyChanges, relocateImages } from '../editor/images';
+import { getEditorView } from '../editor/bridge';
+
+/**
+ * Images still waiting in the app's folder (pasted into an untitled tab), or
+ * relative to the old folder on Save As, move or copy beside the new file;
+ * the links are rewritten. Returns the text to write.
+ */
+async function bringImagesAlong(tabId: string, content: string, oldPath: string | null, newPath: string) {
+    const changes = await relocateImages(content, tabId, oldPath, newPath);
+    if (changes.length === 0) return content;
+    const next = applyChanges(content, changes);
+    const view = getEditorView();
+    const store = useEditorStore.getState();
+    if (view && store.activeTabId === tabId && view.state.doc.toString() === content) {
+        // Through the editor, so the cursor stays put and it can be undone.
+        view.dispatch({ changes, userEvent: 'input.images' });
+    } else {
+        store.updateContent(tabId, next);
+    }
+    return next;
+}
 
 export const useFileOperations = () => {
     const editorStore = useEditorStore();
@@ -74,9 +96,10 @@ export const useFileOperations = () => {
                 ],
             });
             if (path) {
+                const content = await bringImagesAlong(tab.id, tab.content, tab.filePath, path);
                 await invoke('write_file', {
                     path,
-                    content: tab.content,
+                    content,
                     encoding: tab.encoding,
                     lineEnding: tab.lineEnding,
                 });

@@ -61,9 +61,23 @@ Markdown renders where you type it, the way Obsidian's live preview does: tables
 
 <kbd>⌘</kbd>-click a link to open it. Turn rendering off with **View → Render Markdown**.
 
+## Formatting toolbar
+
+The row under the menus formats the note: heading level, **bold**, *italic*, <u>underline</u>, ~~strikethrough~~, ==highlight==, `inline code`, links, bulleted, numbered and check lists, quotes, code blocks, tables and images. Click a button again to take the formatting off. The font and size controls on the right change the whole editor, the same as Settings.
+
+Everything is written as plain Markdown, so the file reads the same in any other app. Underline is the exception: Markdown has none, so it is saved as `<u>text</u>`, which GitHub shows as an underline but some apps show as tags. Highlight is saved as Obsidian's `==text==`.
+
+The buttons are greyed out for `.py` and `.sh` files, which are shown as code. Hide the row with **View → Toolbar**.
+
+## Images
+
+Paste a screenshot (<kbd>⌘</kbd><kbd>V</kbd>), drag an image in from Finder, or use the toolbar's image button. The image is saved in an `attachments` folder next to the note and linked with ordinary Markdown, `![](attachments/pasted-image-20261216-101500.png)`, so it shows up wherever the note is opened. The picture appears in place of the link; put the cursor on that line to edit the link. Obsidian's `![[image.png]]` embeds show too, found next to the note or anywhere in the folder open in the sidebar. Add a width with `![[image.png|300]]` or `![alt|300](path)`.
+
+In an untitled tab, images wait in the app's own folder and move next to the note when you first save it.
+
 ## Slack style code blocks
 
-Click the code-block button at the right of the menu bar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python or YAML.
+Click the code-block button in the toolbar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python or YAML.
 
 Blocks are saved as ordinary Markdown fences, so your notes read the same anywhere else:
 
@@ -93,6 +107,8 @@ Backups live in `~/Library/Application Support/com.kmaqsudi.notepad/`.
 | Close tab | <kbd>⌘</kbd><kbd>W</kbd> | Reopen closed tab | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>T</kbd> |
 | Print | <kbd>⌘</kbd><kbd>P</kbd> | Time and date | <kbd>F5</kbd> |
 | Open folder | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> | File explorer | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> |
+| Bold | <kbd>⌘</kbd><kbd>B</kbd> | Italic | <kbd>⌘</kbd><kbd>I</kbd> |
+| Underline | <kbd>⌘</kbd><kbd>U</kbd> | Link | <kbd>⌘</kbd><kbd>K</kbd> |
 
 ## Build from source
 

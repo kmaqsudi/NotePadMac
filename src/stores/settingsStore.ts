@@ -12,6 +12,8 @@ interface SettingsState {
     autoSaveDelay: number;
     showFindReplace: boolean;
     renderMarkdown: boolean;
+    /** Formatting toolbar under the menu row. */
+    showToolbar: boolean;
     /** Dock icon and in-app logo. */
     appIcon: 'classic' | 'salma';
     /** File explorer sidebar. */
@@ -32,6 +34,7 @@ interface SettingsState {
     setFontSize: (size: number) => void;
     toggleAutoSave: () => void;
     toggleRenderMarkdown: () => void;
+    toggleToolbar: () => void;
     setAppIcon: (icon: 'classic' | 'salma') => void;
     toggleExplorer: () => void;
     setExplorerRoot: (root: string | null) => void;
@@ -57,6 +60,7 @@ export const useSettingsStore = create<SettingsState>()(
             autoSaveDelay: 800,
             showFindReplace: false,
             renderMarkdown: true,
+            showToolbar: true,
             appIcon: 'classic',
             showExplorer: true,
             explorerRoot: null,
@@ -76,6 +80,7 @@ export const useSettingsStore = create<SettingsState>()(
             setFontSize: (fontSize) => set({ fontSize: Math.max(8, Math.min(300, fontSize)) }),
             toggleAutoSave: () => set((s) => ({ autoSave: !s.autoSave })),
             toggleRenderMarkdown: () => set((s) => ({ renderMarkdown: !s.renderMarkdown })),
+            toggleToolbar: () => set((s) => ({ showToolbar: !s.showToolbar })),
             setAppIcon: (appIcon) => set({ appIcon }),
             toggleExplorer: () => set((s) => ({ showExplorer: !s.showExplorer })),
             setExplorerRoot: (explorerRoot) => set({ explorerRoot, explorerExpanded: [], showExplorer: true }),
@@ -106,6 +111,7 @@ export const useSettingsStore = create<SettingsState>()(
                 autoSave: s.autoSave,
                 autoSaveDelay: s.autoSaveDelay,
                 renderMarkdown: s.renderMarkdown,
+                showToolbar: s.showToolbar,
                 appIcon: s.appIcon,
                 showExplorer: s.showExplorer,
                 explorerRoot: s.explorerRoot,

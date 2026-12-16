@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { TabBar } from './components/TabBar';
 import { MenuBar } from './components/MenuBar';
+import { FormatToolbar } from './components/FormatToolbar';
 import { Editor } from './components/Editor';
 import { FileExplorer } from './components/FileExplorer';
 import { FindReplace } from './components/FindReplace';
@@ -42,6 +43,7 @@ function App() {
           <FileExplorer />
           <div className="workspace">
             <MenuBar />
+            <FormatToolbar />
             <FindReplace />
             <DiskChangedBar />
             <Editor />

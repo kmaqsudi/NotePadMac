@@ -23,6 +23,7 @@ import {
 } from '@codemirror/view';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
+import { ImageWidget, isImagePath, noteContext, resolveTarget, splitAlt } from './images';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                       */
@@ -262,6 +263,26 @@ function buildInline(view: EditorView): DecorationSet {
                         return;
                     }
 
+                    case 'Image': {
+                        const url = node.getChild('URL');
+                        const marks = node.getChildren('LinkMark');
+                        if (!url || marks.length < 2) return false;
+                        const ctx = state.facet(noteContext);
+                        const target = resolveTarget(doc.sliceString(url.from, url.to), ctx);
+                        if (!target) return false;
+                        const { alt, width } = splitAlt(doc.sliceString(marks[0].to, marks[1].from));
+                        if (isActive(node.from)) {
+                            decos.push(
+                                Decoration.widget({ widget: new ImageWidget(target, false, alt, width, ctx, true), side: 1 }).range(node.to)
+                            );
+                        } else {
+                            decos.push(
+                                Decoration.replace({ widget: new ImageWidget(target, false, alt, width, ctx, false) }).range(node.from, node.to)
+                            );
+                        }
+                        return false;
+                    }
+
                     case 'Autolink':
                     case 'URL': {
                         if (name === 'URL' && node.parent && /^(Link|Image|Autolink|LinkReference)$/.test(node.parent.name)) {
@@ -374,16 +395,47 @@ function buildInline(view: EditorView): DecorationSet {
         });
     }
 
-    // [[Wiki links]] from Obsidian: styled, not followed.
+    const inCode = (pos: number) => {
+        for (let n: SyntaxNode | null = tree.resolveInner(pos, 1); n; n = n.parent) {
+            if (/^(InlineCode|FencedCode|CodeBlock|CodeText|CodeMark|HTMLBlock|CommentBlock)$/.test(n.name)) return true;
+        }
+        return fmEnd > 0 && pos < fmEnd;
+    };
+    const ctx = state.facet(noteContext);
+
     for (const { from, to } of view.visibleRanges) {
         const text = doc.sliceString(from, to);
-        const re = /\[\[[^\]\n]+\]\]/g;
         let m: RegExpExecArray | null;
-        while ((m = re.exec(text))) {
+
+        // [[Wiki links]] from Obsidian: styled, not followed. ![[pic.png]] shows the picture.
+        const wiki = /(!?)\[\[([^\]\n]+)\]\]/g;
+        while ((m = wiki.exec(text))) {
             const start = from + m.index;
-            const inner = tree.resolveInner(start, 1);
-            if (/Code|CodeText|CodeMark/.test(inner.name) || (fmEnd > 0 && start < fmEnd)) continue;
-            decos.push(mark('cm-md-wikilink').range(start, start + m[0].length));
+            const end = start + m[0].length;
+            if (inCode(start)) continue;
+            const [name, size] = m[2].split('|');
+            if (m[1] && isImagePath(name.trim())) {
+                const { width } = splitAlt(size ? `|${size}` : '');
+                const widget = (below: boolean) => new ImageWidget(name.trim(), true, name.trim(), width, ctx, below);
+                if (isActive(start)) decos.push(Decoration.widget({ widget: widget(true), side: 1 }).range(end));
+                else decos.push(Decoration.replace({ widget: widget(false) }).range(start, end));
+                continue;
+            }
+            decos.push(mark('cm-md-wikilink').range(start + m[1].length, end));
+        }
+
+        // ==highlight== (Obsidian) and <u>underline</u>: not in GFM, so found by pattern.
+        const extra = /==(?=[^=\s])([^=\n]|=(?!=))*?[^=\s]==|==[^=\s]==|<u>[^\n]*?<\/u>/g;
+        while ((m = extra.exec(text))) {
+            const start = from + m.index;
+            const end = start + m[0].length;
+            if (inCode(start)) continue;
+            const underline = m[0].startsWith('<u>');
+            const open = underline ? 3 : 2;
+            const close = underline ? 4 : 2;
+            decos.push(mark(underline ? 'cm-md-underline' : 'cm-md-highlight').range(start, end));
+            hideMark(start, start + open);
+            hideMark(end - close, end);
         }
     }
 

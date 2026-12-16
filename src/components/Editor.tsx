@@ -4,9 +4,11 @@ import { EditorView, drawSelection, keymap } from '@codemirror/view';
 import { defaultKeymap, history, indentLess, insertTab } from '@codemirror/commands';
 import { useEditorStore, Tab } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { setEditorView } from '../editor/bridge';
+import { emitEditorUpdate, setEditorView } from '../editor/bridge';
 import { DocMode, docModeFor, languageExtensions, smartEnter } from '../editor/codeBlocks';
 import { markdownPreview } from '../editor/markdownPreview';
+import { dirOf, imageInput, noteContext, setImageSearchRoot } from '../editor/images';
+import { formatKeymap, lineSelectOnTripleClick } from '../editor/formatting';
 import './Editor.css';
 
 /** Marks a transaction that mirrors the store into the view, not a user edit. */
@@ -15,6 +17,7 @@ const FromStore = Annotation.define<boolean>();
 const languageSlot = new Compartment();
 const wrapSlot = new Compartment();
 const previewSlot = new Compartment();
+const noteSlot = new Compartment();
 
 /** The font picker's default. With it, rendered prose uses the system's sans-serif font. */
 const DEFAULT_FONT = 'SF Mono, Menlo, Consolas, monospace';
@@ -22,6 +25,10 @@ const SANS = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue'
 
 function previewFor(mode: DocMode) {
     return mode === 'prose' && useSettingsStore.getState().renderMarkdown ? markdownPreview : [];
+}
+
+function contextFor(tab: Tab) {
+    return noteContext.of({ dir: dirOf(tab.filePath), tabId: tab.id });
 }
 
 function firstLineOf(text: string) {
@@ -79,7 +86,17 @@ export const Editor: React.FC = () => {
         // Undo/redo and the code-block shortcut (⇧⌘C) are left to the app-wide
         // shortcut handler, which calls the same commands; binding them here
         // too would run them twice.
-        keymap.of(defaultKeymap.filter((b) => b.key !== 'Mod-/')),
+        formatKeymap,
+        // Mod-i and Mod-u are Italic and Underline here, not CodeMirror's
+        // select-parent and undo-selection.
+        keymap.of(defaultKeymap.filter((b) => !['Mod-/', 'Mod-i', 'Mod-u'].includes(b.key ?? ''))),
+        lineSelectOnTripleClick,
+        imageInput,
+        EditorView.updateListener.of((u) => {
+            if (u.docChanged || u.selectionSet || u.focusChanged || u.transactions.some((t) => t.reconfigured)) {
+                emitEditorUpdate(u.view);
+            }
+        }),
         EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
         EditorView.updateListener.of((u) => {
             const id = shownTabRef.current;
@@ -104,6 +121,7 @@ export const Editor: React.FC = () => {
                 baseExtensions,
                 languageSlot.of(languageExtensions(mode)),
                 previewSlot.of(previewFor(mode)),
+                noteSlot.of(contextFor(tab)),
                 wrapSlot.of(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
             ],
         });
@@ -157,6 +175,7 @@ export const Editor: React.FC = () => {
                 effects: [
                     wrapSlot.reconfigure(useSettingsStore.getState().wordWrap ? EditorView.lineWrapping : []),
                     previewSlot.reconfigure(previewFor(modeRef.current.get(id) ?? 'prose')),
+                    noteSlot.reconfigure(contextFor(activeTab)),
                 ],
             });
 
@@ -193,6 +212,16 @@ export const Editor: React.FC = () => {
             effects: [languageSlot.reconfigure(languageExtensions(mode)), previewSlot.reconfigure(previewFor(mode))],
         });
     }, [activeTab?.id, activeTab?.filePath, firstLine]);
+
+    // Images resolve against the note's folder, which changes on Save As.
+    useEffect(() => {
+        const view = viewRef.current;
+        if (!view || !activeTab || shownTabRef.current !== activeTab.id) return;
+        view.dispatch({ effects: noteSlot.reconfigure(contextFor(activeTab)) });
+    }, [activeTab?.id, activeTab?.filePath]);
+
+    const explorerRoot = useSettingsStore((s) => s.explorerRoot);
+    useEffect(() => setImageSearchRoot(explorerRoot), [explorerRoot]);
 
     useEffect(() => {
         const view = viewRef.current;

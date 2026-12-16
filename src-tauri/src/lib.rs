@@ -2,6 +2,7 @@ mod app_icon;
 mod explorer;
 mod file_ops;
 mod fonts;
+mod images;
 mod models;
 mod session;
 
@@ -9,6 +10,7 @@ use app_icon::set_app_icon;
 use explorer::{create_file, create_folder, list_dir};
 use file_ops::{read_file, write_file};
 use fonts::list_system_fonts;
+use images::{find_file, import_image, paste_clipboard_image, prune_untitled_attachments, read_image, save_image, untitled_attachments_dir};
 use session::{acknowledge_disk_change, load_session, save_session};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -97,6 +99,13 @@ pub fn run() {
             take_pending_files,
             print_document,
             list_system_fonts,
+            save_image,
+            paste_clipboard_image,
+            import_image,
+            read_image,
+            untitled_attachments_dir,
+            prune_untitled_attachments,
+            find_file,
         ])
         .on_window_event(|window, event| {
             // The red close button. SalmaNotes is one window, so closing it
