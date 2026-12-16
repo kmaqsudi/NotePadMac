@@ -14,6 +14,8 @@ interface SettingsState {
     renderMarkdown: boolean;
     /** Formatting toolbar under the menu row. */
     showToolbar: boolean;
+    /** Look for a new version on launch and every few hours. */
+    autoCheckUpdates: boolean;
     /** Dock icon and in-app logo. */
     appIcon: 'classic' | 'salma';
     /** File explorer sidebar. */
@@ -35,6 +37,7 @@ interface SettingsState {
     toggleAutoSave: () => void;
     toggleRenderMarkdown: () => void;
     toggleToolbar: () => void;
+    toggleAutoCheckUpdates: () => void;
     setAppIcon: (icon: 'classic' | 'salma') => void;
     toggleExplorer: () => void;
     setExplorerRoot: (root: string | null) => void;
@@ -61,6 +64,7 @@ export const useSettingsStore = create<SettingsState>()(
             showFindReplace: false,
             renderMarkdown: true,
             showToolbar: true,
+            autoCheckUpdates: true,
             appIcon: 'classic',
             showExplorer: true,
             explorerRoot: null,
@@ -81,6 +85,7 @@ export const useSettingsStore = create<SettingsState>()(
             toggleAutoSave: () => set((s) => ({ autoSave: !s.autoSave })),
             toggleRenderMarkdown: () => set((s) => ({ renderMarkdown: !s.renderMarkdown })),
             toggleToolbar: () => set((s) => ({ showToolbar: !s.showToolbar })),
+            toggleAutoCheckUpdates: () => set((s) => ({ autoCheckUpdates: !s.autoCheckUpdates })),
             setAppIcon: (appIcon) => set({ appIcon }),
             toggleExplorer: () => set((s) => ({ showExplorer: !s.showExplorer })),
             setExplorerRoot: (explorerRoot) => set({ explorerRoot, explorerExpanded: [], showExplorer: true }),
@@ -112,6 +117,7 @@ export const useSettingsStore = create<SettingsState>()(
                 autoSaveDelay: s.autoSaveDelay,
                 renderMarkdown: s.renderMarkdown,
                 showToolbar: s.showToolbar,
+                autoCheckUpdates: s.autoCheckUpdates,
                 appIcon: s.appIcon,
                 showExplorer: s.showExplorer,
                 explorerRoot: s.explorerRoot,

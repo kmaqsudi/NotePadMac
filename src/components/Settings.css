@@ -486,3 +486,28 @@
     border-color: var(--accent-color);
     color: var(--text-primary);
 }
+
+.settings-check-now {
+    padding: 3px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--mat-control);
+    box-shadow: var(--edge-ring);
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: default;
+}
+
+.settings-check-now:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.settings-check-now:disabled {
+    opacity: 0.5;
+}
+
+.settings-update-note {
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}

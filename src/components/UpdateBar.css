@@ -1,0 +1,30 @@
+.update-bar a {
+    color: var(--accent-color);
+}
+
+.update-primary {
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: none;
+}
+
+.update-primary:hover {
+    background: var(--accent-color);
+    filter: brightness(1.08);
+}
+
+.update-progress {
+    display: block;
+    width: 140px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-hover);
+    overflow: hidden;
+}
+
+.update-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--accent-color);
+    transition: width 150ms ease;
+}

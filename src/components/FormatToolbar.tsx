@@ -18,13 +18,14 @@ const Icons = {
     underline: svg(<><path d="M6 4v6a6 6 0 0 0 12 0V4" /><line x1="4" x2="20" y1="20" y2="20" /></>),
     strike: svg(<><path d="M16 4H9a3 3 0 0 0-2.83 4" /><path d="M14 12a4 4 0 0 1 0 8H6" /><line x1="4" x2="20" y1="12" y2="12" /></>),
     highlight: svg(<><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></>),
-    code: svg(<><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></>),
+    /* </> and </> on a box, as in Slack. */
+    code: svg(<><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></>),
     link: svg(<><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></>),
     bullet: svg(<><line x1="8" x2="21" y1="6" y2="6" /><line x1="8" x2="21" y1="12" y2="12" /><line x1="8" x2="21" y1="18" y2="18" /><line x1="3" x2="3.01" y1="6" y2="6" /><line x1="3" x2="3.01" y1="12" y2="12" /><line x1="3" x2="3.01" y1="18" y2="18" /></>),
     number: svg(<><line x1="10" x2="21" y1="6" y2="6" /><line x1="10" x2="21" y1="12" y2="12" /><line x1="10" x2="21" y1="18" y2="18" /><path d="M4 6h1v4" /><path d="M4 10h2" /><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" /></>),
     task: svg(<><rect x="3" y="5" width="6" height="6" rx="1" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></>),
     quote: svg(<><path d="M17 6H3" /><path d="M21 12H8" /><path d="M21 18H8" /><path d="M3 12v6" /></>),
-    codeblock: svg(<><rect x="3" y="3" width="18" height="18" rx="3" /><path d="m10 9-3 3 3 3" /><path d="m14 9 3 3-3 3" /></>),
+    codeblock: svg(<><path d="m5.5 3.5-3 3 3 3" /><path d="m12.5 3.5 3 3-3 3" /><path d="m10 2-2 9" /><path d="M18 5h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6" /></>),
     table: svg(<><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M12 3v18" /></>),
     image: svg(<><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" /></>),
 };
@@ -125,13 +126,13 @@ export const FormatToolbar: React.FC = () => {
 
             <span className="fmt-sep" />
             {INLINE.map(({ fmt, label, key }) => button(fmt, label, Icons[fmt], () => editor.formatInline(fmt), key))}
+            {button('codeblock', 'Code block', Icons.codeblock, editor.toggleCodeBlock, '⇧⌘C')}
 
             <span className="fmt-sep" />
             {button('link', 'Link', Icons.link, editor.formatLink, '⌘K')}
             {LISTS.map(({ fmt, label }) => button(fmt, label, Icons[fmt as keyof typeof Icons], () => editor.formatLine(fmt)))}
 
             <span className="fmt-sep" />
-            {button('codeblock', 'Code block', Icons.codeblock, editor.toggleCodeBlock, '⇧⌘C')}
             {button('table', 'Table', Icons.table, editor.formatTable)}
             {button('image', 'Image', Icons.image, editor.formatImage)}
 

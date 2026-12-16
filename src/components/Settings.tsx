@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useUpdateStore } from '../stores/updateStore';
 import { useSystemFonts, BUILTIN_FONTS } from '../hooks/useSystemFonts';
 import { FontPicker, type FontOption } from './FontPicker';
 import { APP_ICONS, useLogoUrl } from '../hooks/useAppIcon';
@@ -25,6 +26,9 @@ const IconSaveClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M12 11v3l2 1" /><circle cx="12" cy="14" r="4" /></svg>
 );
 
+const IconUpdate = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg>
+);
 const IconClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
 );
@@ -41,8 +45,19 @@ export const Settings: React.FC = () => {
         fontFamily, setFontFamily, fontSize, setFontSize,
         wordWrap, toggleWordWrap,
         autoSave, toggleAutoSave, autoSaveDelay, setAutoSaveDelay,
-        appIcon, setAppIcon
+        appIcon, setAppIcon,
+        autoCheckUpdates, toggleAutoCheckUpdates,
     } = useSettingsStore();
+    const checkForUpdates = useUpdateStore((u) => u.check);
+    const updateStatus = useUpdateStore((u) => u.status);
+    const updateVersion = useUpdateStore((u) => u.version);
+    const updateNote =
+        updateStatus === 'checking' ? 'Checking…'
+        : updateStatus === 'uptodate' ? 'Up to date'
+        : updateStatus === 'available' ? `${updateVersion} available`
+        : updateStatus === 'downloading' || updateStatus === 'installing' ? 'Updating…'
+        : updateStatus === 'error' ? 'Check failed'
+        : '';
     const logoUrl = useLogoUrl();
 
     const systemFonts = useSystemFonts();
@@ -258,6 +273,41 @@ export const Settings: React.FC = () => {
                                     <option value={3000}>3s</option>
                                     <option value={5000}>5s</option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="settings-group">
+                        <span className="settings-group-title">Updates</span>
+                        <div className="settings-section">
+                            <div className="settings-row">
+                                <div className="settings-info">
+                                    <div className="settings-icon"><IconUpdate /></div>
+                                    <div className="settings-label-group">
+                                        <span className="settings-label">Check automatically</span>
+                                        <span className="settings-desc">Look for a new version on launch and every few hours</span>
+                                    </div>
+                                </div>
+                                <div className="settings-controls">
+                                    {updateNote && <span className="settings-update-note">{updateNote}</span>}
+                                    <button
+                                        type="button"
+                                        className="settings-check-now"
+                                        disabled={updateStatus === 'checking' || updateStatus === 'downloading'}
+                                        onClick={() => void checkForUpdates(true)}
+                                    >
+                                        Check Now
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={autoCheckUpdates}
+                                        aria-label="Check for updates automatically"
+                                        className={`settings-toggle ${autoCheckUpdates ? 'active' : ''}`}
+                                        onClick={toggleAutoCheckUpdates}
+                                    >
+                                        <span className="settings-toggle-handle" />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
