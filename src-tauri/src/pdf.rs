@@ -29,7 +29,7 @@ pub async fn export_pdf(webview: tauri::Webview, path: String) -> Result<(), Str
 
 #[cfg(target_os = "macos")]
 unsafe fn save_pdf(webview: *mut objc2::runtime::AnyObject, path: &str) -> Result<(), String> {
-    use objc2::rc::Retained;
+    use objc2::rc::{Allocated, Retained};
     use objc2::runtime::{AnyObject, Sel};
     use objc2::{class, msg_send};
     use objc2_foundation::{NSRect, NSString, NSURL};
@@ -40,14 +40,19 @@ unsafe fn save_pdf(webview: *mut objc2::runtime::AnyObject, path: &str) -> Resul
         return Err("no window".into());
     }
 
-    // A copy, so printing keeps its own settings.
-    let shared: *mut AnyObject = msg_send![class!(NSPrintInfo), sharedPrintInfo];
-    let info: Retained<AnyObject> = msg_send![shared, copy];
-    let settings: *mut AnyObject = msg_send![&*info, dictionary];
     let url = NSURL::fileURLWithPath(&NSString::from_str(path));
-    let _: () = msg_send![settings, setObject: &*NSString::from_str("NSPrintSaveJob"),
-                                   forKey: &*NSString::from_str("NSPrintJobDisposition")];
-    let _: () = msg_send![settings, setObject: &*url, forKey: &*NSString::from_str("NSPrintJobSavingURL")];
+    let disposition_key = NSString::from_str("NSPrintJobDisposition");
+    let save_job = NSString::from_str("NSPrintSaveJob");
+    let url_key = NSString::from_str("NSPrintJobSavingURL");
+
+    // Fresh settings that say "save to this file" from the start. (Editing a
+    // copy of the shared settings was not enough: macOS kept the printer.)
+    let settings: Retained<AnyObject> = msg_send![class!(NSMutableDictionary), new];
+    let _: () = msg_send![&*settings, setObject: &*save_job, forKey: &*disposition_key];
+    let _: () = msg_send![&*settings, setObject: &*url, forKey: &*url_key];
+    let blank: Allocated<AnyObject> = msg_send![class!(NSPrintInfo), alloc];
+    let info: Retained<AnyObject> = msg_send![blank, initWithDictionary: &*settings];
+    let _: () = msg_send![&*info, setJobDisposition: &*save_job];
     // 16 mm, as when printing.
     let margin: f64 = 45.0;
     let _: () = msg_send![&*info, setTopMargin: margin];
@@ -62,6 +67,24 @@ unsafe fn save_pdf(webview: *mut objc2::runtime::AnyObject, path: &str) -> Resul
     if op.is_null() {
         return Err("this web view can't print".into());
     }
+
+    // The operation works from its own copy of the settings: say it again
+    // there, then make sure it took. Never let an export reach a printer.
+    let op_info: *mut AnyObject = msg_send![op, printInfo];
+    if op_info.is_null() {
+        return Err("no print settings".into());
+    }
+    let _: () = msg_send![op_info, setJobDisposition: &*save_job];
+    let op_settings: *mut AnyObject = msg_send![op_info, dictionary];
+    if !op_settings.is_null() {
+        let _: () = msg_send![op_settings, setObject: &*url, forKey: &*url_key];
+    }
+    let disposition: *mut AnyObject = msg_send![op_info, jobDisposition];
+    let is_save: bool = !disposition.is_null() && msg_send![disposition, isEqualToString: &*save_job];
+    if !is_save {
+        return Err("macOS would not save the PDF to a file; nothing was printed".into());
+    }
+
     let _: () = msg_send![op, setShowsPrintPanel: false];
     let _: () = msg_send![op, setShowsProgressPanel: false];
     // Without a size, WKWebView's print view comes out as blank pages.
