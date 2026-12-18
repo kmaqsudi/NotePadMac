@@ -49,7 +49,7 @@ const yamlLanguage = StreamLanguage.define(yaml);
 /* Languages                                                            */
 /* ------------------------------------------------------------------ */
 
-type BlockLang = 'bash' | 'python' | 'yaml' | 'plain';
+type BlockLang = 'bash' | 'python' | 'yaml' | 'mermaid' | 'plain';
 
 /**
  * Maps a fence's info string to a language. An untagged fence is treated as
@@ -62,6 +62,7 @@ export function blockLangFor(info: string): BlockLang {
     }
     if (['python', 'py', 'python3', 'py3'].includes(tag)) return 'python';
     if (['yaml', 'yml'].includes(tag)) return 'yaml';
+    if (tag === 'mermaid') return 'mermaid';
     return 'plain';
 }
 
@@ -95,10 +96,10 @@ const proseLanguage = new Language(
     'prose'
 );
 
-const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', yaml: 'YAML', plain: 'Plain text' };
+const LABELS: Record<BlockLang, string> = { bash: 'Bash', python: 'Python', yaml: 'YAML', mermaid: 'Mermaid', plain: 'Plain text' };
 
 /** Clicking the label steps through these, rewriting the fence's info string. */
-const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'yaml', yaml: 'text', plain: '' };
+const NEXT_TAG: Record<BlockLang, string> = { bash: 'python', python: 'yaml', yaml: 'mermaid', mermaid: 'text', plain: '' };
 
 /* ------------------------------------------------------------------ */
 /* Finding blocks                                                       */

@@ -1,6 +1,6 @@
 [package]
 name = "salmanotes"
-version = "2.7.1"
+version = "2.8.0"
 description = "A notepad for Mac"
 authors = ["kmaqsudi"]
 edition = "2021"
@@ -34,6 +34,6 @@ objc2-core-text = "0.3"
 objc2-core-foundation = "0.3"
 # For Settings → App icon (the Dock icon while running). Also already in the tree.
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSDictionary", "NSBundle", "NSString"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSDictionary", "NSBundle", "NSString", "NSURL", "NSGeometry"] }
 # NSPasteboard and NSBitmapImageRep: pasting images straight from the pasteboard.
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder", "NSPasteboard", "NSImageRep", "NSBitmapImageRep", "NSWorkspace"] }

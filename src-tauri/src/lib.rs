@@ -3,6 +3,8 @@ mod explorer;
 mod file_ops;
 mod fonts;
 mod images;
+mod menu;
+mod pdf;
 mod models;
 mod session;
 
@@ -81,7 +83,12 @@ fn finish_quit(app: AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // The Mac menu bar mirrors the window's own menus (see menu.rs).
+    // Elsewhere the window would grow a second menu bar, so macOS only.
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(menu::build).on_menu_event(menu::on_event);
+    let app = builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
@@ -108,6 +115,8 @@ pub fn run() {
             untitled_attachments_dir,
             prune_untitled_attachments,
             find_file,
+            menu::sync_menu_checks,
+            pdf::export_pdf,
         ])
         .on_window_event(|window, event| {
             // The red close button. SalmaNotes is one window, so closing it

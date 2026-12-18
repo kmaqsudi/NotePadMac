@@ -121,14 +121,15 @@ async function srcFor(target: string): Promise<string> {
     return loadFile(target);
 }
 
-/** `![[name.png]]`: next to the note, in its attachments folder, then anywhere in the explorer's folder. */
-async function srcForEmbed(name: string, ctx: NoteContext): Promise<string> {
+/** Where `![[name.png]]` points: next to the note, in its attachments folder, then anywhere in the explorer's folder. */
+async function findEmbed(name: string, ctx: NoteContext, exists: (path: string) => Promise<unknown>): Promise<string> {
     const candidates: string[] = [];
     if (name.startsWith('/')) candidates.push(name);
     if (ctx.dir) candidates.push(`${ctx.dir}/${name}`, `${ctx.dir}/attachments/${name}`);
     for (const c of candidates) {
         try {
-            return await loadFile(c);
+            await exists(c);
+            return c;
         } catch {
             /* try the next */
         }
@@ -136,9 +137,35 @@ async function srcForEmbed(name: string, ctx: NoteContext): Promise<string> {
     if (searchRoot) {
         const base = name.split('/').pop() ?? name;
         const found = await invoke<string | null>('find_file', { root: searchRoot, name: base });
-        if (found) return loadFile(found);
+        if (found) return found;
     }
     throw new Error('not found');
+}
+
+async function srcForEmbed(name: string, ctx: NoteContext): Promise<string> {
+    return loadFile(await findEmbed(name, ctx, loadFile));
+}
+
+/**
+ * An image as a data: URL, for a file that has to stand on its own (an
+ * exported page). `embed` is a `![[name]]` embed rather than a link target.
+ * Null if it can't be found; web images stay links.
+ */
+export async function imageDataUrl(target: string, ctx: NoteContext, embed = false): Promise<string | null> {
+    try {
+        const path = embed ? await findEmbed(target, ctx, loadFile) : resolveTarget(target, ctx);
+        if (!path) return null;
+        if (/^(https?:|data:)/i.test(path)) return path;
+        const bytes = new Uint8Array(await invoke<ArrayBuffer>('read_image', { path }));
+        const ext = path.split('.').pop()?.toLowerCase() ?? 'png';
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+            bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return `data:${MIME[ext] ?? 'application/octet-stream'};base64,${btoa(bin)}`;
+    } catch {
+        return null;
+    }
 }
 
 /* ------------------------------------------------------------------ */
