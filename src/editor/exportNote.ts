@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { save } from '@tauri-apps/plugin-dialog';
+import { message, save } from '@tauri-apps/plugin-dialog';
 import { Marked, type Tokens } from 'marked';
 import { useEditorStore, type Tab } from '../stores/editorStore';
 import { usePrintStore } from '../hooks/usePrint';
@@ -165,6 +165,7 @@ export async function exportHtml(): Promise<boolean> {
         return true;
     } catch (err) {
         console.error('Export as HTML failed:', err);
+        await message(`The page couldn't be saved: ${err}`, { title: 'Export as HTML', kind: 'error' }).catch(() => {});
         return false;
     }
 }
@@ -194,6 +195,7 @@ export async function exportPdf(): Promise<boolean> {
         return true;
     } catch (err) {
         console.error('Export as PDF failed:', err);
+        await message(`The PDF couldn't be saved: ${err}`, { title: 'Export as PDF', kind: 'error' }).catch(() => {});
         return false;
     }
 }

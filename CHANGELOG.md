@@ -5,6 +5,11 @@ section for a version into its GitHub release and into the in-app update
 notice, and refuses to release a version without one, so add a section here
 before tagging.
 
+## 2.8.1
+
+- **Export as PDF saves to the file you choose** instead of going to your printer. If macOS ever won't save it as a file, you're told so and nothing is printed.
+- If an export can't be saved, a message now says why.
+
 ## 2.8.0
 
 - **Mermaid diagrams.** A code block tagged `mermaid` is drawn as its diagram once the cursor leaves it; click the diagram to edit it again. Your own `style` and `linkStyle` colours are kept, and a diagram with a mistake shows what's wrong. Mermaid is also in the code block's language picker.
