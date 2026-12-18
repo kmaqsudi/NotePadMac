@@ -31,6 +31,10 @@ try {
         process.exit(1);
     }
 
+    // The release's "What's new" comes from CHANGELOG.md; the workflow refuses
+    // to release without it, so check now rather than after the push.
+    run(`node scripts/release-notes.mjs ${version} > /dev/null`);
+
     console.log(`Bumping version to ${version}...`);
 
     // 1. package.json

@@ -15,6 +15,8 @@ interface UpdateState {
     status: Status;
     /** The newer version on offer. */
     version: string | null;
+    /** What's new in it (its CHANGELOG.md section), if the release says. */
+    notes: string | null;
     /** 0–1 while downloading, when the size is known. */
     progress: number | null;
     error: string | null;
@@ -30,6 +32,7 @@ let pending: Update | null = null;
 export const useUpdateStore = create<UpdateState>()((set, get) => ({
     status: 'idle',
     version: null,
+    notes: null,
     progress: null,
     error: null,
     visible: false,
@@ -43,7 +46,7 @@ export const useUpdateStore = create<UpdateState>()((set, get) => ({
             const update = await check();
             if (update) {
                 pending = update;
-                set({ status: 'available', version: update.version, visible: true });
+                set({ status: 'available', version: update.version, notes: update.body?.trim() || null, visible: true });
             } else {
                 set({ status: 'uptodate', visible: manual });
                 if (manual) setTimeout(() => get().status === 'uptodate' && set({ visible: false }), 4000);

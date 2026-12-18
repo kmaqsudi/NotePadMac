@@ -10,7 +10,8 @@
  *
  * Code blocks are handled separately, in codeBlocks.ts; this file skips them.
  */
-import { EditorState, Extension, Prec, Range, StateField } from '@codemirror/state';
+import { EditorState, Extension, Prec, Range, StateEffect, StateField } from '@codemirror/state';
+import { currentDiagramTheme, MermaidWidget, type DiagramTheme } from './mermaid';
 import {
     Command,
     Decoration,
@@ -677,13 +678,40 @@ interface TableInfo {
     ranges: { from: number; to: number }[];
 }
 
+/** A closed ```mermaid block the cursor is not in, drawn as its diagram. */
+function mermaidBlock(state: EditorState, node: SyntaxNode, theme: DiagramTheme) {
+    const info = node.getChild('CodeInfo');
+    if (!info || state.doc.sliceString(info.from, info.to).trim().toLowerCase() !== 'mermaid') return null;
+    const marks = node.getChildren('CodeMark');
+    const doc = state.doc;
+    const open = doc.lineAt(node.from);
+    const close = marks.length > 1 ? doc.lineAt(marks[marks.length - 1].from) : null;
+    if (!close || close.number <= open.number + 1) return null;
+    const from = open.from;
+    const to = close.to;
+    if (touchesSelection(state, from, to)) return null;
+    const codeFrom = doc.line(open.number + 1).from;
+    const source = doc.sliceString(codeFrom, doc.line(close.number - 1).to);
+    if (!source.trim()) return null;
+    return { from, to, widget: new MermaidWidget(source, from, codeFrom, theme) };
+}
+
 function buildTables(state: EditorState): TableInfo {
+    const theme = currentDiagramTheme();
     const decos: Range<Decoration>[] = [];
     const ranges: { from: number; to: number }[] = [];
     const fmEnd = frontMatterEnd(state);
     syntaxTree(state).iterate({
         enter: (ref) => {
-            if (ref.name === 'FencedCode' || ref.name === 'CodeBlock') return false;
+            if (ref.name === 'FencedCode') {
+                const diagram = mermaidBlock(state, ref.node, theme);
+                if (diagram) {
+                    decos.push(Decoration.replace({ widget: diagram.widget, block: true }).range(diagram.from, diagram.to));
+                    ranges.push({ from: diagram.from, to: diagram.to });
+                }
+                return false;
+            }
+            if (ref.name === 'CodeBlock') return false;
             if (ref.name !== 'Table') return;
             const from = state.doc.lineAt(ref.from).from;
             const to = state.doc.lineAt(ref.to).to;
@@ -697,12 +725,21 @@ function buildTables(state: EditorState): TableInfo {
     return { decorations: Decoration.set(decos), ranges };
 }
 
+/** Diagrams are drawn for the app's theme: redraw when it changes. */
+const redrawDiagrams = StateEffect.define<null>();
+const followTheme = ViewPlugin.define((view) => {
+    const observer = new MutationObserver(() => view.dispatch({ effects: redrawDiagrams.of(null) }));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return { destroy: () => observer.disconnect() };
+});
+
 const tableField = StateField.define<TableInfo>({
     create: buildTables,
     update(value, tr) {
         if (
             tr.docChanged ||
             tr.selection ||
+            tr.effects.some((e) => e.is(redrawDiagrams)) ||
             syntaxTree(tr.startState) !== syntaxTree(tr.state)
         ) {
             return buildTables(tr.state);
@@ -741,6 +778,7 @@ function enterTable(forward: boolean): Command {
 /** Live preview for a prose document. Add it alongside the prose language. */
 export const markdownPreview: Extension = [
     tableField,
+    followTheme,
     inlinePreview,
     Prec.high(
         keymap.of([

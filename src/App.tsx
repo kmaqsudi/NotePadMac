@@ -20,6 +20,7 @@ import { useFileOpenEvents } from './hooks/useFileOpenEvents';
 import { useSessionPersistence } from './hooks/useSessionPersistence';
 import { useAppIcon } from './hooks/useAppIcon';
 import { useUpdateChecks } from './hooks/useUpdateChecks';
+import { useNativeMenu } from './hooks/useNativeMenu';
 import './App.css';
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
   useSessionPersistence();
   useAppIcon();
   useUpdateChecks();
+  useNativeMenu();
 
   useEffect(() => {
     loadSession();

@@ -7,13 +7,18 @@ export type PrintHeading = 'filename' | 'none';
 export const usePrintStore = create<{
     isOpen: boolean;
     heading: PrintHeading;
+    /** Rendered note for Export as PDF; printing shows the plain text instead. */
+    exportHtml: string | null;
     open: () => void;
+    setExport: (html: string) => void;
     close: () => void;
     setHeading: (heading: PrintHeading) => void;
 }>((set) => ({
     isOpen: false,
     heading: 'filename',
-    open: () => set({ isOpen: true }),
+    exportHtml: null,
+    open: () => set({ isOpen: true, exportHtml: null }),
+    setExport: (exportHtml) => set({ exportHtml }),
     close: () => set({ isOpen: false }),
     setHeading: (heading) => set({ heading }),
 }));

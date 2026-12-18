@@ -77,7 +77,7 @@ In an untitled tab, images wait in the app's own folder and move next to the not
 
 ## Slack style code blocks
 
-Click the code-block button in the toolbar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python or YAML.
+Click the code-block button in the toolbar, or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd>. You can also type ` ``` ` and press <kbd>Return</kbd>. Blocks highlight as Bash; hover a block and click its label to switch to Python, YAML or Mermaid.
 
 Blocks are saved as ordinary Markdown fences, so your notes read the same anywhere else:
 
@@ -86,6 +86,21 @@ Blocks are saved as ordinary Markdown fences, so your notes read the same anywhe
 print("Hello")
 ```
 ````
+
+## Mermaid diagrams
+
+Tag a code block `mermaid` and it's drawn as a diagram as soon as the cursor leaves it, the way Obsidian does. Click the diagram to get the text back. Diagrams follow the app's light or dark theme, and your own `style`, `classDef` and `linkStyle` lines still set the colours. A diagram with a mistake shows Mermaid's error in its place.
+
+````text
+```mermaid
+flowchart LR
+  A[Write] --> B[Click away] --> C[Diagram]
+```
+````
+
+## Export
+
+**File → Export as HTML…** and **Export as PDF…** save the note as a finished page: Markdown rendered, images and diagrams included, so the file can be sent on its own. Scripts (`.py`, `.sh`) export as code.
 
 ## File explorer
 
@@ -109,6 +124,9 @@ Backups live in `~/Library/Application Support/com.kmaqsudi.notepad/`.
 | Open folder | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> | File explorer | <kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd> |
 | Bold | <kbd>⌘</kbd><kbd>B</kbd> | Italic | <kbd>⌘</kbd><kbd>I</kbd> |
 | Underline | <kbd>⌘</kbd><kbd>U</kbd> | Link | <kbd>⌘</kbd><kbd>K</kbd> |
+| Settings | <kbd>⌘</kbd><kbd>,</kbd> | | |
+
+The Mac menu bar has the same File, Edit and View menus as the window. What's new in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Build from source
 

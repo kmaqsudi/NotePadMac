@@ -585,3 +585,50 @@
     color: var(--md-mark);
     font-size: 0.85em;
 }
+
+/* ```mermaid blocks, drawn (click to edit). */
+.cm-md-preview .cm-mermaid {
+    margin: 6px 0;
+    padding: 12px;
+    border: 1px solid var(--border-color, rgba(98, 114, 164, 0.35));
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    overflow-x: auto;
+    /* Labels are measured outside the editor: don't let its text settings
+       (line height, wrapping, the note's font) resize them afterwards. */
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    font-size: 16px;
+    line-height: normal;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    letter-spacing: normal;
+}
+.cm-md-preview .cm-mermaid:hover {
+    border-color: var(--accent-color, #bd93f9);
+}
+.cm-md-preview .cm-mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
+.cm-md-preview .cm-mermaid.is-loading {
+    color: var(--text-secondary, #6272a4);
+    font-size: 0.9em;
+    padding: 24px;
+}
+.cm-md-preview .cm-mermaid.is-error {
+    text-align: left;
+    border-color: #ff5555;
+}
+.cm-mermaid-error-title {
+    color: #ff5555;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.cm-mermaid.is-error pre {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 0.85em;
+    opacity: 0.85;
+}
